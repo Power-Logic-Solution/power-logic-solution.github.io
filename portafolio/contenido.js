@@ -1,61 +1,117 @@
 // ============================================================
 //  CONTENIDO DEL PORTAFOLIO — Power Logic Solutions
 //  Edita los textos aquí; el diseño se actualiza solo.
-//  Para fotos: súbelas a la carpeta "portafolio/fotos/" y pon
-//  el nombre en  foto: "fotos/mi-foto.jpg"
+//  Fotos: súbelas a "portafolio/fotos/" y pon  foto: "fotos/nombre.jpg"
 // ============================================================
 window.SITIO = {
   empresa: "Power Logic Solutions",
-  ciudad: "Bolivia",
 
   // Contacto (déjalo vacío "" para ocultarlo)
-  whatsapp: "",          // solo números con código de país, ej. "59170000000"
-  telefono: "",          // como quieres que se vea, ej. "+591 700 00000"
-  correo: "",            // ej. "ventas@powerlogic.com.bo"
-  direccion: "",
-  horario: "Lunes a viernes, 8:30 a 18:30",
+  whatsapp: "59173790000",                 // número para el botón de WhatsApp
+  telefonos: ["+591 73790000", "+591 78328568"],
+  correo: "p.logicsolutions@gmail.com",
+  instagram: "power_logicsolutions",
+  ciudad: "Bolivia",
 
-  titulo: "Ingeniería eléctrica y automatización para la industria",
-  intro: "Diseñamos, instalamos y mantenemos sistemas eléctricos y de control para plantas, empresas y edificios. Un solo equipo desde el estudio hasta la puesta en marcha.",
+  titulo: "Seamos tu aliado digital",
+  intro: "Somos un equipo especializado en soluciones digitales con Microsoft Power Platform. Diseñamos e implementamos aplicaciones y flujos automatizados que permiten a las empresas reducir procesos manuales, mejorar el control operativo y tomar mejores decisiones.",
+
+  problemas: [
+    "Formularios en papel que se pierden, llegan tarde o son ilegibles.",
+    "Aprobaciones lentas que se traban en correos o firmas físicas.",
+    "Reportes en Excel desactualizados, con errores o sin versión oficial.",
+    "Información dispersa en Excel, correos o talonarios.",
+    "Datos importantes enviados por WhatsApp, imposibles de rastrear.",
+    "Inspecciones, mantenimientos o permisos sin control ni seguimiento.",
+    "No sabes quién hizo una tarea, cuándo la hizo ni si la completó.",
+    "No puedes acceder a la información si no estás en la oficina.",
+    "Retrabajo constante por procesos manuales y errores humanos.",
+    "Pérdida diaria de tiempo, dinero y productividad."
+  ],
 
   servicios: [
-    { icono: "tablero", nombre: "Tableros eléctricos y de control",
-      texto: "Diseño, fabricación y montaje de tableros de distribución, fuerza, transferencia y control a la medida de cada instalación." },
-    { icono: "plc", nombre: "Automatización industrial",
-      texto: "Programación de PLC, pantallas HMI y variadores de frecuencia para automatizar procesos y máquinas." },
-    { icono: "rayo", nombre: "Instalaciones eléctricas",
-      texto: "Instalaciones industriales y comerciales en baja y media tensión, canalizaciones, iluminación y puesta a tierra." },
-    { icono: "llave", nombre: "Mantenimiento eléctrico",
-      texto: "Mantenimiento preventivo y correctivo, termografía e inspección de equipos para evitar paradas no programadas." },
-    { icono: "onda", nombre: "Calidad de energía",
-      texto: "Mediciones, análisis de consumo, corrección del factor de potencia y estudios de carga." },
-    { icono: "monitor", nombre: "Monitoreo y SCADA",
-      texto: "Sistemas de supervisión y adquisición de datos para ver y controlar la operación en tiempo real." }
+    { icono: "idea", etiqueta: "Innovación", nombre: "Aplicaciones personalizadas en Power Apps",
+      texto: "Apps a la medida de tus procesos: formularios, registros, inspecciones, inventarios y más, en una sola plataforma." },
+    { icono: "flujo", etiqueta: "Eficiencia", nombre: "Automatización de procesos y reportes con Power Automate",
+      texto: "Aprobaciones, notificaciones, recordatorios y reportes que se generan y envían solos." },
+    { icono: "red", etiqueta: "Conexión", nombre: "Integración con Microsoft 365",
+      texto: "Conectamos tus apps con Teams, Outlook, Forms, Excel, SharePoint y OneDrive." },
+    { icono: "movil", etiqueta: "Movilidad", nombre: "Aplicaciones móviles con Power Apps",
+      texto: "Apps multiplataforma que funcionan en PC, celular o tablet, también con escaneo de códigos." },
+    { icono: "grafico", etiqueta: "Control", nombre: "Dashboards y reportes en Power BI",
+      texto: "Reportes en tiempo real para tomar decisiones rápidas con datos siempre actualizados." },
+    { icono: "objetivo", etiqueta: "Estrategia", nombre: "Consultoría de automatización",
+      texto: "Analizamos tus procesos e identificamos qué digitalizar y automatizar primero." },
+    { icono: "ciclo", etiqueta: "Transformación", nombre: "Migración y modernización de aplicaciones",
+      texto: "Llevamos tus planillas, formularios y sistemas antiguos a soluciones modernas." },
+    { icono: "soporte", etiqueta: "Confiabilidad", nombre: "Mantenimiento y soporte técnico",
+      texto: "Acompañamiento, mejoras y soporte para las aplicaciones que desarrollamos." },
+    { icono: "web", etiqueta: "Web", nombre: "Páginas web y tiendas en línea",
+      texto: "Sitios web y e-commerce con WordPress y WooCommerce, con hosting en Hostinger." }
   ],
 
-  // Proyectos de EJEMPLO: reemplázalos por los vuestros (con foto si tienes)
   proyectos: [
-    { categoria: "Tableros", nombre: "Tablero general de distribución para planta industrial",
-      texto: "Diseño, armado y montaje de tablero general con protecciones y medición.", anio: "2026", foto: "" },
-    { categoria: "Automatización", nombre: "Automatización de línea de producción",
-      texto: "Programación de PLC y HMI para el control de arranque, secuencias y alarmas.", anio: "2026", foto: "" },
-    { categoria: "Instalaciones", nombre: "Instalación eléctrica de nave industrial",
-      texto: "Canalizaciones, iluminación LED, tomas de fuerza y sistema de puesta a tierra.", anio: "2025", foto: "" },
-    { categoria: "Mantenimiento", nombre: "Plan de mantenimiento preventivo anual",
-      texto: "Inspecciones programadas, termografía y ajuste de conexiones en tableros.", anio: "2025", foto: "" },
-    { categoria: "Energía", nombre: "Corrección del factor de potencia",
-      texto: "Medición de calidad de energía e instalación de banco de capacitores automático.", anio: "2025", foto: "" },
-    { categoria: "Automatización", nombre: "Supervisión remota de equipos",
-      texto: "Sistema de monitoreo con alarmas y registro de variables eléctricas.", anio: "2024", foto: "" }
+    { nombre: "Sistema de Gestión de Seguridad Industrial", cliente: "MANACO S.A.",
+      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], foto: "fotos/seguridad-manaco.jpg",
+      desafio: ["Información dispersa en múltiples documentos.", "Acceso lento a datos y reportes desactualizados.", "Procesos manuales propensos a errores."],
+      solucion: ["Aplicación personalizada que integra toda la información en una sola plataforma.", "Automatización de reportes digitales en tiempo real.", "Acceso inmediato desde cualquier dispositivo."],
+      resultados: ["Datos siempre actualizados y accesibles en una sola plataforma.", "Reducción de errores al eliminar procesos manuales.", "Reportes en tiempo real, automáticos y personalizados."] },
+    { nombre: "Estándar MHE", cliente: "UNILEVER S.A.",
+      tecnologias: ["Power Apps", "Power Automate", "Power BI"], foto: "fotos/mhe.jpg",
+      desafio: ["Cumplimiento de puntos específicos del estándar MHE.", "Registros manuales.", "Personal operativo no familiarizado.", "Falta de control operativo.", "Mantenimiento no eficiente."],
+      solucion: ["Aplicación integral con los módulos solicitados por el estándar.", "Notificación de llenado de registros.", "Aviso de horas para mantenimiento preventivo.", "Documentos con acceso sencillo.", "Dashboard de control."],
+      resultados: ["Eliminación de registros manuales.", "Control en tiempo real de equipos.", "Control de equipos autorizados para el personal.", "Acceso rápido a reportes y documentos."] },
+    { nombre: "Salidas de almacén 3D", cliente: "UNILEVER S.A.",
+      tecnologias: ["Power Apps", "Power Automate"], foto: "fotos/salidas.jpg",
+      desafio: ["Registros manuales.", "Personal operativo no familiarizado.", "Errores humanos de transcripción."],
+      solucion: ["Escaneo de códigos de barras de productos.", "Registro digital de salidas.", "Generación automática de hojas de despacho."],
+      resultados: ["Eliminación de registros físicos.", "Reducción de errores humanos.", "Trazabilidad de despachos de almacén.", "Hojas de despacho listas para imprimir."] },
+    { nombre: "WMS 3D", cliente: "UNILEVER S.A.",
+      tecnologias: ["Power Apps", "Power Automate"], foto: "fotos/wms.jpg",
+      desafio: ["Racks sin codificación.", "Diferencias en inventarios."],
+      solucion: ["Aplicación de ingreso y salida de productos en los racks.", "Escaneo de productos y posiciones.", "Visualización del stock actual.", "Aplicación específica para calidad y supervisores.", "Flujos de liberación y bloqueo de productos en cuarentena."],
+      resultados: ["Aplicación al alcance de operadores y supervisores en cualquier dispositivo.", "Codificación de las posiciones de racks del almacén.", "Acceso al stock de manera sencilla y rápida.", "Movimientos registrados en la aplicación."] },
+    { nombre: "Visualizador de Hojas de Seguridad", cliente: "UNILEVER S.A.",
+      tecnologias: ["Power Apps"], foto: "fotos/hojas-seguridad.jpg",
+      desafio: ["Hojas en formato físico para la operación.", "Dificultad para buscar.", "Gran cantidad de hojas de seguridad.", "Desactualización por impresión de hojas."],
+      solucion: ["Aplicación para visualizar las hojas de seguridad.", "Administradores con facilidad de edición."],
+      resultados: ["Aplicación al alcance de cualquier operador y en variedad de dispositivos.", "Cambios en las hojas de seguridad de manera sencilla."] },
+    { nombre: "Lista de Evacuación", cliente: "",
+      tecnologias: ["Power Apps", "Power Automate"], foto: "fotos/evacuacion.jpg",
+      desafio: ["Listas de personal en constante cambio.", "Llamado de listas manual en los puntos de encuentro.", "Cruce de listas manuales entre brigadistas.", "Sin ubicación exacta de las personas en una evacuación."],
+      solucion: ["Aplicación de llamado de lista en tiempo real del personal evacuado.", "Generación automática de la lista final en todos los puntos."],
+      resultados: ["Aplicación para brigadistas.", "Lista de personal evacuado por punto de encuentro.", "Búsqueda de personal en los diferentes puntos.", "Opción de agregar personal a la lista predeterminada."] },
+    { nombre: "Permisos de Trabajo", cliente: "",
+      tecnologias: ["Power Apps", "Power Automate", "Microsoft Teams"], foto: "fotos/permisos.jpg",
+      desafio: ["Permisos de trabajo manuales.", "Difícil gestión y almacenamiento de permisos finalizados."],
+      solucion: ["Formularios de apertura y cierre de permisos en la aplicación.", "Permisos digitales y respaldos almacenados digitalmente.", "Recordatorios de supervisión."],
+      resultados: ["Aplicación para la gestión de permisos.", "Recordatorios mediante Teams para la supervisión.", "Fácil almacenamiento y acceso a permisos finalizados."] }
   ],
-  proyectosSonEjemplo: true,   // cambia a false cuando pongas proyectos reales
 
-  pasos: [
-    { nombre: "Visita y diagnóstico", texto: "Vamos a tu instalación, escuchamos la necesidad y levantamos la información técnica." },
-    { nombre: "Propuesta y cotización", texto: "Te entregamos una solución clara con alcance, plazos y costo detallado." },
-    { nombre: "Ejecución", texto: "Fabricamos, instalamos y programamos con personal propio y seguimiento constante." },
-    { nombre: "Entrega y soporte", texto: "Pruebas, puesta en marcha, documentación y acompañamiento después de la entrega." }
+  // Comparativa: proceso manual vs. con Microsoft 365 (ejemplo de inspección)
+  comparativa: [
+    ["Inicio", "El técnico se traslada a la empresa", "El técnico abre la app desde el celular"],
+    ["Registro del punto", "Escribe a mano la ubicación y el área", "Selecciona el área desde un menú"],
+    ["Mediciones", "Usa el medidor y anota en papel", "Ingresa el valor directamente en la app"],
+    ["Evaluación", "Se hace después con fórmulas en Excel", "La app evalúa automáticamente si cumple"],
+    ["Transcripción", "Se tipean uno por uno al volver a la oficina", "No se necesita: los datos ya están en el sistema"],
+    ["Reporte", "Se arma manualmente en Word o Excel", "Reporte en PDF generado al instante"],
+    ["Distribución", "Se envía el reporte físico", "El sistema envía el informe por correo"],
+    ["Trazabilidad", "Difícil seguimiento, los papeles se pierden", "Toda la información queda registrada"],
+    ["Tiempo y precisión", "Alto consumo de tiempo y riesgo de errores", "Rápido, preciso y sin retrabajo"]
   ],
 
-  sectores: ["Industria manufacturera", "Energía", "Alimentos y bebidas", "Comercio y edificios", "Minería", "Servicios"]
+  beneficios: [
+    { nombre: "Ahorro de tiempo", texto: "Automatizamos tareas repetitivas para mejorar la eficiencia." },
+    { nombre: "Digitalización", texto: "Eliminamos tareas manuales mediante la digitalización." },
+    { nombre: "Personalización", texto: "Soluciones adaptadas a tus necesidades específicas." },
+    { nombre: "Escalabilidad", texto: "Aplicaciones que crecen con tu negocio." },
+    { nombre: "Integración", texto: "Conexión entre tus herramientas de trabajo." },
+    { nombre: "Acceso desde cualquier lugar", texto: "Gestiona tus procesos desde cualquier lugar y dispositivo." }
+  ],
+
+  tecnologias: ["Microsoft 365", "Power Apps", "Power Automate", "Power BI", "SharePoint", "Microsoft Teams", "WordPress", "WooCommerce", "Hostinger"],
+  requisito: "Solo necesitas una cuenta de Microsoft 365 (planes desde US$ 6 por usuario al mes).",
+
+  clientes: ["Manaco", "Unilever", "Vallevar"]
 };
