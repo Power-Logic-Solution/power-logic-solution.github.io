@@ -91,21 +91,22 @@ nav.top .btn{min-height:44px;padding:0 18px}
 .track::-webkit-scrollbar{display:none}
 .track:focus-visible{outline:3px solid var(--m);outline-offset:4px;border-radius:16px}
 .slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
-.arrow{position:absolute;top:165px;z-index:3;width:54px;height:54px;border-radius:50%;border:1px solid #3a4a46;background:rgb(5 6 7/.82);color:#fff;font-size:22px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
-.arrow:hover{border-color:var(--m);background:var(--g)}
-.arrow:focus-visible{outline:3px solid var(--m);outline-offset:2px}
-.arrow.prev{left:-27px}.arrow.next{right:-27px}
-.cfoot{display:flex;align-items:center;gap:16px;margin-top:18px}
-.dots{display:flex;gap:6px;flex:none}
-.dots span{width:8px;height:8px;border-radius:999px;background:#2c3b37;transition:width .3s,background .3s}
-.dots span.on{width:26px;background:var(--m)}
-.thumbs{position:relative;display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;flex:1;min-width:0}
-.thumbs button{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 172px;border-radius:10px;border:1px solid var(--rule);background:var(--pan);overflow:hidden;opacity:.55;transition:opacity .2s,border-color .2s,transform .2s}
-.thumbs button:hover{opacity:.9}
-.thumbs button[aria-current=true]{opacity:1;border-color:var(--g);transform:translateY(-2px)}
-.thumbs button:focus-visible{outline:3px solid var(--m);outline-offset:2px}
-.thumbs img{display:block;width:100%;height:84px;object-fit:cover;object-position:top}
-.thumbs b{display:block;padding:7px 10px 9px;font:600 12.5px/1.25 Montserrat,sans-serif;color:#e6f3ef}
+.viewer{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.plist{display:flex;flex-direction:column;gap:4px;position:sticky;top:90px}
+.plist h5{margin:14px 0 4px;padding:0 14px;font:700 12px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--m);display:flex;align-items:center;gap:8px}
+.plist h5:first-child{margin-top:0}
+.plist h5 svg{width:16px;height:16px}
+.plist button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:10px;border:1px solid transparent;color:var(--mut);min-height:54px}
+.plist button:hover{background:var(--pan);color:#fff}
+.plist button[aria-selected=true]{background:var(--pan);border-color:var(--g);color:#fff}
+.plist button:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.plist .n{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid #2c3b37;display:grid;place-items:center;font:700 13px Poppins,sans-serif}
+.plist button[aria-selected=true] .n{background:var(--g);border-color:var(--g);color:#fff}
+.plist b{display:block;font:600 15px/1.25 Montserrat,sans-serif}
+.pnav{display:flex;gap:10px;margin-top:auto;padding-top:8px}
+.pnav button{flex:1;font:600 15px Montserrat,sans-serif;min-height:46px;border-radius:8px;border:1px solid #2c3b37;background:transparent;color:#fff;cursor:pointer}
+.pnav button:hover{border-color:var(--m);background:#13221e}
+.pnav button:focus-visible{outline:3px solid var(--m);outline-offset:2px}
 .slide{background:var(--pan);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
 .ptop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
 .shot{all:unset;box-sizing:border-box;cursor:zoom-in;background:radial-gradient(circle at 50% 40%,#123c32,#08110f 75%);display:grid;place-items:center;padding:26px;min-height:380px;position:relative}
@@ -188,8 +189,8 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 @keyframes blink{50%{opacity:.3}}.blink{animation:blink 2s steps(2) infinite}
 @media(prefers-reduced-motion:reduce){.drift,.blink{animation:none}html{scroll-behavior:auto}}
 @media(max-width:1020px){.grid,.bens{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:1100px){.arrow.prev{left:10px}.arrow.next{right:10px}.arrow{top:150px;width:46px;height:46px}}
-@media(max-width:700px){.arrow{top:118px;width:42px;height:42px;font-size:19px}.cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 12px;padding:2px 20px 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats button{flex:none;min-height:44px;font-size:14px}.cfoot{flex-direction:column;align-items:stretch;gap:12px}.dots{justify-content:center}.thumbs button{flex-basis:150px}}
+@media(max-width:1100px){.viewer{grid-template-columns:minmax(0,1fr)}.plist{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;align-items:center}.plist h5{flex:none;margin:0 0 0 6px;padding:0 4px}.plist h5:first-child{margin-left:0}.plist button{flex:none;width:240px;scroll-snap-align:start;border-color:var(--rule)}}
+@media(max-width:700px){.cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 12px;padding:2px 20px 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats button{flex:none;min-height:44px;font-size:14px}}
 @media(max-width:860px){.ptop{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.col+.col{border-left:0;border-top:1px solid var(--rule)}.menu{display:block}.links{display:none;width:100%;flex-direction:column;padding-bottom:12px}nav.top.open .links{display:flex}nav.top .btn{display:none}
   .hero .wrap,.split,.contact .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.grid,.bens,.probs{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}.cta .btn{flex:1 1 100%}
@@ -314,12 +315,12 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
   <div class="head"><div><p class="kick">Portafolio</p><h2>Soluciones implementadas</h2></div><p class="lede">Aplicaciones reales funcionando hoy en empresas, con el desafío que resolvieron.</p></div>
   <div class="cats" id="cats" role="group" aria-label="Categorías de proyectos"></div>
   <p class="catdesc" id="catdesc"></p>
-  <div class="car" role="region" aria-roledescription="carrusel" aria-label="Proyectos">
-    <button type="button" class="arrow prev" id="prev" aria-label="Proyecto anterior">←</button>
-    <div class="track" id="track" tabindex="0" aria-live="polite"></div>
-    <button type="button" class="arrow next" id="next" aria-label="Proyecto siguiente">→</button>
+  <div class="viewer">
+    <nav class="plist" id="plist" aria-label="Lista de proyectos"></nav>
+    <div class="car" role="region" aria-roledescription="carrusel" aria-label="Proyectos">
+      <div class="track" id="track" tabindex="0" aria-live="polite"></div>
+    </div>
   </div>
-  <div class="cfoot"><div class="dots" id="dots" aria-hidden="true"></div><div class="thumbs" id="thumbs" role="group" aria-label="Ir a un proyecto"></div></div>
 </div></section>
 
 <section class="band" id="comparativa"><div class="wrap">
@@ -364,7 +365,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Captura ampliada"><button type="button" aria-label="Cerrar">✕</button><img id="zimg" alt=""></div>
 <a class="wa" id="wa" hidden aria-label="Escríbenos por WhatsApp" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg></a>
 
-<script src="contenido.js?v=202612101719"></script>
+<script src="contenido.js?v=202612101812"></script>
 <script>
 {
 const S=window.SITIO||{};
@@ -396,12 +397,13 @@ const lis=a=>`<ul>${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function drawCats(){$('cats').innerHTML=[{id:'',nombre:'Todos',icono:'check'},...C].map(c=>{const n=c.id?P.filter(p=>p.categoria===c.id).length:P.length;
   return `<button type="button" data-c="${esc(c.id)}" aria-pressed="${cat===c.id}"><i>${ic(c.icono||'check')}</i>${esc(c.nombre)}<em>${n}</em></button>`}).join('');
-  const c=C.find(x=>x.id===cat);$('catdesc').textContent=c?c.texto||'':'Todas nuestras soluciones, agrupadas por área. Desliza o usa las flechas para recorrerlas.'}
+  const c=C.find(x=>x.id===cat);$('catdesc').textContent=c?c.texto||'':'Todas nuestras soluciones, agrupadas por área. Elige un proyecto en la lista o usa Anterior y Siguiente para recorrerlos.'}
 function slideHTML(i,k,n){const p=P[i];return `<article class="slide" id="s${i}" role="group" aria-roledescription="diapositiva" aria-label="${k+1} de ${n}: ${esc(p.nombre)}"><div class="ptop">
     ${p.foto?`<button type="button" class="shot" data-z="${i}" aria-label="Ampliar captura de ${esc(p.nombre)}"><img src="${esc(p.foto)}" alt="Captura de la aplicación ${esc(p.nombre)}" loading="lazy"><span>Ampliar</span></button>`:'<div class="shot"></div>'}
     <div class="pinfo"><span class="count"><b>${esc(catName(p.categoria))}</b> · Proyecto ${k+1} de ${n}</span>${p.cliente?`<span class="client">Cliente: ${esc(p.cliente)}</span>`:''}<h3>${esc(p.nombre)}</h3>
       <div class="chips">${(p.tecnologias||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
       ${(p.solucion||[])[0]?`<p class="lead">${esc(p.solucion[0])}</p>`:''}
+      ${n>1?'<div class="pnav"><button type="button" data-go="-1">← Anterior</button><button type="button" data-go="1">Siguiente →</button></div>':''}
     </div></div>
     <div class="cols">
       <div class="col d"><h4><i>${ic('x')}</i>Desafío</h4>${lis(p.desafio)}</div>
@@ -410,15 +412,14 @@ function slideHTML(i,k,n){const p=P[i];return `<article class="slide" id="s${i}"
     </div></article>`}
 function drawCar(){const V=vis(),n=V.length;
   $('track').innerHTML=V.map((i,k)=>slideHTML(i,k,n)).join('');
-  $('thumbs').innerHTML=V.map(i=>{const p=P[i];return `<button type="button" data-i="${i}" aria-label="${esc(p.nombre)}">${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy">`:''}<b>${esc(p.nombre)}</b></button>`}).join('');
-  $('dots').innerHTML=V.map(()=>'<span></span>').join('');
-  $('prev').hidden=$('next').hidden=n<2}
+  const groups=cat?C.filter(c=>c.id===cat):C.concat(P.some(p=>!C.some(c=>c.id===p.categoria))?[{id:null,nombre:'Otros'}]:[]);let k=0;
+  $('plist').innerHTML=groups.map(g=>{const L=V.filter(i=>g.id===null?!C.some(c=>c.id===P[i].categoria):P[i].categoria===g.id);if(!L.length)return'';
+    return `<h5>${ic(g.icono||'check')}${esc(g.nombre)}</h5>`+L.map(i=>`<button type="button" data-i="${i}" aria-selected="false"><span class="n">${V.indexOf(i)+1}</span><b>${esc(P[i].nombre)}</b></button>`).join('')}).join('')}
 const ro=new ResizeObserver(es=>{for(const e of es)$('track').style.height=e.target.offsetHeight+'px'});
 const step=()=>$('track').clientWidth+20;
 function mark(){const V=vis(),k=Math.max(0,V.indexOf(cur));
-  $('thumbs').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===k));
-  $('dots').querySelectorAll('span').forEach((d,j)=>d.classList.toggle('on',j===k));
-  const t=$('thumbs').children[k];if(t){const T=$('thumbs');T.scrollTo({left:t.offsetLeft-(T.clientWidth-t.offsetWidth)/2,behavior:reduce?'auto':'smooth'})}
+  let t=null;$('plist').querySelectorAll('button').forEach(b=>{const on=+b.dataset.i===cur;b.setAttribute('aria-selected',on);if(on)t=b});
+  const L=$('plist');if(t&&L.scrollWidth>L.clientWidth)L.scrollTo({left:t.offsetLeft-L.offsetLeft-12,behavior:reduce?'auto':'smooth'})
   const sl=$('s'+cur);if(sl){$('track').style.height=sl.offsetHeight+'px';ro.disconnect();ro.observe(sl)}
   $('track').querySelectorAll('.slide').forEach(x=>x.inert=x!==sl)}
 function goTo(k,{smooth=true,hash=true}={}){const V=vis(),n=V.length;if(!n)return;k=(k%n+n)%n;cur=V[k];
@@ -427,11 +428,10 @@ function goTo(k,{smooth=true,hash=true}={}){const V=vis(),n=V.length;if(!n)retur
 const move=d=>goTo(vis().indexOf(cur)+d);
 let st;$('track').addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const V=vis(),k=Math.round($('track').scrollLeft/step());
   if(V[k]!==undefined&&V[k]!==cur){cur=V[k];mark();history.replaceState(null,'','#'+slug(P[cur].nombre))}},90)},{passive:true});
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)goTo(vis().indexOf(+b.dataset.i))});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;goTo(vis().indexOf(+b.dataset.i));if(innerWidth<1100)$('track').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})});
 document.querySelector('.car').addEventListener('keydown',e=>{if(e.target.closest('.shot')&&e.key===' ')return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();move(d)});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;drawCats();drawCar();goTo(0,{smooth:false})});
-$('track').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(!z)return;const p=P[+z.dataset.z];$('zimg').src=p.foto;$('zimg').alt='Captura ampliada de '+p.nombre;$('zoom').classList.add('on');$('zoom').querySelector('button').focus()});
+$('track').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){move(+g.dataset.go);return}const z=e.target.closest('[data-z]');if(!z)return;const p=P[+z.dataset.z];$('zimg').src=p.foto;$('zimg').alt='Captura ampliada de '+p.nombre;$('zoom').classList.add('on');$('zoom').querySelector('button').focus()});
 const closeZoom=()=>{if(!$('zoom').classList.contains('on'))return;$('zoom').classList.remove('on');$('track').querySelector('[data-z="'+cur+'"]')?.focus()};
 $('zoom').addEventListener('click',closeZoom);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
