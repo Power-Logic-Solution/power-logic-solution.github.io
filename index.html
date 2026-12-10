@@ -87,6 +87,17 @@ label>input,label>select,label>textarea{margin-top:4px}
 .att a{color:var(--sl);overflow-wrap:anywhere}
 .hist{font-size:14px;color:var(--mut);padding-left:18px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+[hidden]{display:none!important}
+.login{position:fixed;inset:0;z-index:30;background:var(--hd);color:#fff;display:none;place-items:center;padding:24px;overflow:auto}
+.login.on{display:grid}
+.lbox{width:min(420px,100%);background:var(--bg);color:var(--ink);border-radius:10px;padding:32px 28px;box-shadow:0 30px 60px rgb(0 0 0/.35)}
+.lbox .brand{margin-bottom:18px;color:var(--ink)}.lbox .brand .wm{font-size:20px}
+.lbox h2{font-size:26px;margin-bottom:6px}.lbox p{margin:0 0 18px;color:var(--mut);font-size:15px}
+.lbox label{margin-top:12px}.lbox button.pri{width:100%;justify-content:center;margin-top:18px;min-height:48px}
+.lbox .err{color:var(--red);font-size:14px;margin-top:12px;min-height:1em}
+.lbox .link{background:none;border:0;color:var(--sl);padding:0;min-height:40px;font-weight:500;margin-top:8px;cursor:pointer}
+.who{display:none;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#b9d8cf}
+.who.on{display:flex}.who button{min-height:38px;padding:0 12px;font-size:14px;background:transparent;color:#fff;border-color:rgb(255 255 255/.35)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;z-index:20;display:none;font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 .seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:4px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:600}
@@ -112,7 +123,10 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="top">
     <div><h1>Seguimiento de órdenes y cotizaciones</h1>
     <p class="sub" id="lead">Cargando proyectos…</p></div>
-    <button class="pri" id="nuevo">+ Nuevo proyecto</button>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <div class="who" id="who"><span id="whoMail"></span><button type="button" id="logout">Cerrar sesión</button></div>
+      <button class="pri" id="nuevo">+ Nuevo proyecto</button>
+    </div>
   </div>
   <div class="figs" id="figs"></div>
   <div class="pipe"><div class="ribbon" id="ribbon" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
@@ -220,9 +234,21 @@ label>input,label>select,label>textarea{margin-top:4px}
   </form>
 </aside>
 </div>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lTit">
+  <form class="lbox" id="lform" autocomplete="on">
+    <div class="brand"><svg viewBox="95 10 1580 495" aria-hidden="true" style="width:84px;height:auto"><path fill="#0b846b" d="M622 18C640 80 690 105 740 107L860 108C910 110 935 125 936 155L132 155A31 31 0 0 0 132 218L1155 218A36 36 0 0 1 1155 290L346 290A30 30 0 0 0 346 351L943 351C930 390 905 402 880 405L720 412C680 415 645 440 615 498L1100 500C1170 500 1225 478 1272 437C1282 430 1290 427 1300 427L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91L1315 91C1300 91 1290 88 1285 82C1235 35 1180 16 1100 16Z"/><path fill="#0a7360" d="M1602 91L1397 428L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91Z"/></svg><div class="wm">POWER LOGIC<small>SOLUTIONS</small></div></div>
+    <h2 id="lTit">Iniciar sesión</h2>
+    <p id="lSub">Seguimiento de órdenes y cotizaciones. Acceso solo para personal autorizado.</p>
+    <label id="lMailL">Correo<input id="lMail" type="email" autocomplete="username" required></label>
+    <label id="lPassL">Contraseña<input id="lPass" type="password" autocomplete="current-password" required minlength="6"></label>
+    <button class="pri" type="submit" id="lBtn">Entrar</button>
+    <div class="err" id="lErr" role="alert"></div>
+    <button type="button" class="link" id="lForgot">¿Olvidaste tu contraseña?</button>
+  </form>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=202612100518"></script>
+<script src="config.js?v=202612101415"></script>
 <script>
 {
 const EST=[["cotizando","Cotizando","#8a96a0"],["enviada","Cotización enviada","#7c9cc4"],["oc","OC recibida","#6b4fa0"],["proceso","En proceso","#d98b00"],["entregado","Entregado","#3aa0c8"],["facturado","Facturado","#e67e22"],["pagado","Pagado","#0b846b"],["cancelado","Cancelado","#c4ccd2"]];
@@ -259,16 +285,40 @@ const LS='pls-proyectos-v1';
 function loadLocal(){try{P=JSON.parse(localStorage.getItem(LS)||'[]')}catch{P=[]}render()}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P))}catch{}}
 async function persist(p){
-  if(sb){const{error}=await sb.from('proyectos').upsert({id:p.id,data:p,updated_at:new Date().toISOString()});if(error)throw error;const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;render();return}
+  if(sb){p.por=me?.email||'';const{error}=await sb.from('proyectos').upsert({id:p.id,data:p,updated_at:new Date().toISOString()});if(error)throw error;const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;render();return}
   if(db){await db.doc('proyectos/'+p.id).set(p)}else{const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;saveLocal();render()}
 }
 async function remove(id){if(sb){const{error}=await sb.from('proyectos').delete().eq('id',id);if(error)throw error;P=P.filter(x=>x.id!==id);render();return}if(db)await db.doc('proyectos/'+id).delete();else{P=P.filter(x=>x.id!==id);saveLocal();render()}}
+/* ---------- login (Supabase Auth) ---------- */
+let me=null,live=null,mode='entrar';
+function showLogin(m){mode=m;$('login').classList.add('on');$('who').classList.remove('on');$('lErr').textContent='';
+  const nueva=m==='nueva';$('lTit').textContent=nueva?'Nueva contraseña':m==='olvido'?'Recuperar contraseña':'Iniciar sesión';
+  $('lSub').textContent=nueva?'Escribe tu nueva contraseña (mínimo 6 caracteres).':m==='olvido'?'Te enviaremos un enlace a tu correo para crear una contraseña nueva.':'Seguimiento de órdenes y cotizaciones. Acceso solo para personal autorizado.';
+  $('lMailL').hidden=nueva;$('lPassL').hidden=m==='olvido';$('lPass').autocomplete=nueva?'new-password':'current-password';$('lPass').value='';
+  $('lBtn').textContent=nueva?'Guardar contraseña':m==='olvido'?'Enviar enlace':'Entrar';$('lForgot').textContent=m==='entrar'?'¿Olvidaste tu contraseña?':'Volver a iniciar sesión';$('lForgot').hidden=nueva;
+  $('lead').textContent='Inicia sesión para ver los proyectos.';setTimeout(()=>(nueva?$('lPass'):$('lMail')).focus(),50)}
+async function startShared(user){me=user;$('login').classList.remove('on');$('whoMail').textContent=user.email||'';$('who').classList.add('on');
+  if(live)return;live=true;$('lead').textContent='Cargando proyectos…';
+  try{await sbLoad();assets=sbAssets;syncDocsUI();
+    live=sb.channel('pls').on('postgres_changes',{event:'*',schema:'public',table:'proyectos'},()=>sbLoad().catch(()=>{})).subscribe();
+  }catch(e){live=null;const n=$('note');n.style.display='block';n.textContent='No se pudieron leer los proyectos ('+(e?.message||e)+').'}}
+function stopShared(){me=null;if(live&&live!==true)sb.removeChannel(live);live=null;P=[];closeP?.();render();showLogin('entrar')}
+$('lForgot').onclick=()=>showLogin(mode==='entrar'?'olvido':'entrar');
+$('logout').onclick=async()=>{await sb.auth.signOut();stopShared()};
+$('lform').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';$('lBtn').disabled=true;
+  try{const mail=$('lMail').value.trim(),pass=$('lPass').value;
+    if(mode==='entrar'){const{error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(error)throw new Error(/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':error.message)}
+    else if(mode==='olvido'){const{error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(error)throw error;$('lErr').textContent='Si el correo está registrado, te llegará un enlace en unos minutos.'}
+    else{const{data,error}=await sb.auth.updateUser({password:pass});if(error)throw error;history.replaceState(null,'',location.pathname);toast('Contraseña actualizada');startShared(data.user)}
+  }catch(err){$('lErr').textContent=err?.message||String(err)}finally{$('lBtn').disabled=false}});
+addEventListener('focus',()=>{if(sb&&me)sbLoad().catch(()=>{})});setInterval(()=>{if(sb&&me&&!document.hidden)sbLoad().catch(()=>{})},60000);
+
 function fallback(msg){if(db)return;local=true;const n=$('note');n.style.display='block';n.textContent=msg;loadLocal()}
 (async()=>{
   if(STANDALONE&&CFG.supabaseUrl&&CFG.supabaseKey){dl=localDl;$('exp').hidden=$('imp').hidden=false;$('lead').textContent='Conectando con la base de datos compartida…';
-    try{if(!window.supabase)await loadScript('vendor/supabase.js');sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);await sbLoad();assets=sbAssets;syncDocsUI();
-      sb.channel('pls').on('postgres_changes',{event:'*',schema:'public',table:'proyectos'},()=>sbLoad().catch(()=>{})).subscribe();
-      addEventListener('focus',()=>sbLoad().catch(()=>{}));setInterval(()=>sbLoad().catch(()=>{}),60000);return}
+    try{if(!window.supabase)await loadScript('vendor/supabase.js');sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);
+      sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)startShared(ses.user);else if(ev==='SIGNED_OUT')stopShared()},0)});
+      const{data:{session}}=await sb.auth.getSession();if(session?.user)startShared(session.user);else showLogin('entrar');return}
     catch(e){sb=null;const n=$('note');n.style.display='block';n.textContent='No se pudo conectar con la base compartida ('+(e?.message||e)+'). Mientras tanto los cambios se guardan sólo en este navegador.';assets=localAssets;local=true;loadLocal();syncDocsUI();return}}
   if(STANDALONE){assets=localAssets;dl=localDl;local=true;$('exp').hidden=$('imp').hidden=false;
     const n=$('note');n.style.display='block';n.textContent='Los proyectos y archivos se guardan en este navegador. Usa “Exportar respaldo” con frecuencia y “Importar respaldo” para pasarlos a otra computadora.';
@@ -350,7 +400,7 @@ function openP(p){
   $('dTit').textContent=p?p.nombre:'Nuevo proyecto';
   $('borrar').hidden=!p;$('conf').style.display='none';
   $('tcL').hidden=cur.moneda!=='USD';setModo(cur.modo);drawItems();syncBruto();syncDocsUI();
-  $('hist').innerHTML=(cur.hist||[]).slice().reverse().map(h=>`<li>${esc(fdate(h.f))} — ${esc(EN[h.e]?.[1]||h.e)}</li>`).join('');
+  $('hist').innerHTML=(cur.hist||[]).slice().reverse().map(h=>`<li>${esc(fdate(h.f))} — ${esc(EN[h.e]?.[1]||h.e)}${h.u?' · '+esc(h.u):''}</li>`).join('')+(cur.por&&cur.upd?`<li>Última modificación: ${esc(cur.por)}, ${esc(new Date(cur.upd).toLocaleString('es-BO',{dateStyle:'medium',timeStyle:'short'}))}</li>`:'');
   $('dw').classList.add('open');setTimeout(()=>$('nombre').focus(),50);
 }
 function closeP(){$('dw').classList.remove('open');cur=null}
@@ -382,7 +432,7 @@ $('estado').onchange=()=>{const e=$('estado').value;if(e==='facturado'&&!$('fFac
 
 $('f').onsubmit=async e=>{
   e.preventDefault();readForm();if(!cur.nombre.trim()){$('nombre').focus();return}
-  if(cur.estado!==cur._estado0){cur.hist=[...(cur.hist||[]),{f:today(),e:cur.estado}]}
+  if(cur.estado!==cur._estado0){cur.hist=[...(cur.hist||[]),{f:today(),e:cur.estado,u:me?.email||''}]}
   const p={...cur};delete p._estado0;p.items=p.items.filter(i=>i.d||num(i.p));for(const k of ['desc','iva','retIva','retIsr','credito','neto','it','rc','tc'])p[k]=num(p[k]);
   p.upd=Date.now();
   try{await persist(p);toast('Proyecto guardado');closeP()}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
@@ -401,7 +451,7 @@ function syncDocsUI(){
   if(!cur)return;
   for(const k in KEY){const a=cur[KEY[k]],el=$(AK[k][0]);el.textContent='';
     if(a){const l=document.createElement('a');l.textContent=a.name;l.target='_blank';l.rel='noopener';
-      if(sb){l.href=sb.storage.from('archivos').getPublicUrl(a.id).data.publicUrl}
+      if(sb){l.href='#';l.onclick=async ev=>{ev.preventDefault();const w=window.open('','_blank');const{data,error}=await sb.storage.from('archivos').createSignedUrl(a.id,300);if(error||!data){w?.close();toast('No se pudo abrir el archivo');return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}}
       else if(STANDALONE){l.href='#';l.onclick=async ev=>{ev.preventDefault();const b=await getFile(a.id).catch(()=>null);if(!b){toast('Archivo no encontrado en este navegador');return}const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))await localDl.save({filename:a.name,data:b})}}
       else l.href='/_blob/'+encodeURIComponent(a.id);
       el.append(l);

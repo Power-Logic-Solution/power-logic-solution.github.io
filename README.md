@@ -10,13 +10,14 @@ Página web para registrar proyectos y llevar cada orden hasta el cobro:
 
 Página publicada: https://dayler23.github.io/powerlogic-proyectos/
 
-## Guardar datos compartidos (que cualquiera pueda entrar y guardar)
+## Guardar datos compartidos, con usuario y contraseña
 
 Mientras `config.js` esté vacío, cada navegador guarda sus propios datos.
-Para que todos vean y guarden los mismos proyectos se usa **Supabase** (gratis):
+Con **Supabase** (gratis) todos los usuarios autorizados ven y guardan los mismos proyectos y archivos,
+y nadie sin cuenta puede verlos.
 
-1. Crea una cuenta en https://supabase.com y un proyecto nuevo (elige una contraseña cualquiera y la región más cercana).
-2. En el proyecto ve a **SQL Editor → New query**, pega esto y pulsa **Run**:
+1. Crea una cuenta en https://supabase.com y un proyecto nuevo (región *South America (São Paulo)*).
+2. **SQL Editor → New query**, pega esto y pulsa **Run**:
 
 ```sql
 create table if not exists proyectos (
@@ -25,19 +26,28 @@ create table if not exists proyectos (
   updated_at timestamptz default now()
 );
 alter table proyectos enable row level security;
-create policy "acceso publico" on proyectos for all using (true) with check (true);
-alter publication supabase_realtime add table proyectos;
+drop policy if exists "acceso publico" on proyectos;
+drop policy if exists "solo usuarios" on proyectos;
+create policy "solo usuarios" on proyectos for all to authenticated using (true) with check (true);
+do $$ begin
+  alter publication supabase_realtime add table proyectos;
+exception when duplicate_object then null; end $$;
 
-insert into storage.buckets (id, name, public) values ('archivos', 'archivos', true)
-  on conflict (id) do nothing;
-create policy "archivos lectura" on storage.objects for select using (bucket_id = 'archivos');
-create policy "archivos subir" on storage.objects for insert with check (bucket_id = 'archivos');
+insert into storage.buckets (id, name, public) values ('archivos', 'archivos', false)
+  on conflict (id) do update set public = false;
+drop policy if exists "archivos lectura" on storage.objects;
+drop policy if exists "archivos subir" on storage.objects;
+drop policy if exists "archivos usuarios" on storage.objects;
+create policy "archivos usuarios" on storage.objects for all to authenticated
+  using (bucket_id = 'archivos') with check (bucket_id = 'archivos');
 ```
 
-3. Ve a **Project Settings → API** (o **API Keys**) y copia:
-   - **Project URL** (algo como `https://abcd1234.supabase.co`)
-   - la clave **anon** o **publishable** (es pública por diseño; nunca uses la `service_role` / `secret`).
-4. Pon esos dos valores en `config.js` y súbelo.
-
-> Con esta configuración **cualquier persona que tenga el enlace puede ver y modificar los datos**.
-> No compartas el enlace fuera de la empresa.
+3. **Authentication → Sign In / Providers → Email**: desactiva **Allow new users to sign up**
+   (así solo entran las cuentas que tú crees).
+4. **Authentication → Users → Add user → Create new user**: escribe el correo y una contraseña
+   de cada persona y marca **Auto Confirm User**.
+5. **Authentication → URL Configuration**: en **Site URL** pon la dirección de la página
+   (por ejemplo `https://powerlogic-proyectos.vercel.app`) y agrégala también en **Redirect URLs**,
+   junto con `https://dayler23.github.io/powerlogic-proyectos/` (para "¿Olvidaste tu contraseña?").
+6. **Project Settings → API**: copia **Project URL** y la clave **anon / publishable**
+   (nunca la `service_role` / `secret`) y ponlas en `config.js`.
