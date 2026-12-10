@@ -11,6 +11,7 @@ window.SITIO = {
   telefonos: ["+591 73790000", "+591 78328568"],
   correo: "p.logicsolutions@gmail.com",
   instagram: "power_logicsolutions",
+  linkedin: "https://www.linkedin.com/company/power-logic-solution/",
   ciudad: "Cochabamba, Bolivia",
 
   titulo: "Seamos tu aliado digital",
