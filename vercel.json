@@ -1,6 +1,0 @@
-{
-  "redirects": [
-    { "source": "/", "destination": "/portafolio/", "permanent": false },
-    { "source": "/portafolio", "destination": "/portafolio/", "permanent": true }
-  ]
-}
