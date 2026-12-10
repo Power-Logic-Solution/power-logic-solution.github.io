@@ -248,7 +248,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=202612101415"></script>
+<script src="config.js?v=202612101505"></script>
 <script>
 {
 const EST=[["cotizando","Cotizando","#8a96a0"],["enviada","Cotización enviada","#7c9cc4"],["oc","OC recibida","#6b4fa0"],["proceso","En proceso","#d98b00"],["entregado","Entregado","#3aa0c8"],["facturado","Facturado","#e67e22"],["pagado","Pagado","#0b846b"],["cancelado","Cancelado","#c4ccd2"]];
@@ -300,8 +300,26 @@ function showLogin(m){mode=m;$('login').classList.add('on');$('who').classList.r
 async function startShared(user){me=user;$('login').classList.remove('on');$('whoMail').textContent=user.email||'';$('who').classList.add('on');
   if(live)return;live=true;$('lead').textContent='Cargando proyectos…';
   try{await sbLoad();assets=sbAssets;syncDocsUI();
+    ofrecerSubida();
     live=sb.channel('pls').on('postgres_changes',{event:'*',schema:'public',table:'proyectos'},()=>sbLoad().catch(()=>{})).subscribe();
   }catch(e){live=null;const n=$('note');n.style.display='block';n.textContent='No se pudieron leer los proyectos ('+(e?.message||e)+').'}}
+/* pasar a la base compartida lo guardado antes en este navegador (o en un respaldo), con sus archivos */
+async function subirProyectos(list,getBlob){let n=0;
+  for(const p0 of list){if(!p0||!p0.id)continue;const p=JSON.parse(JSON.stringify(p0));
+    for(const k of Object.values(KEY)){const a=p[k];if(!a||!a.id)continue;const b=await getBlob(a.id).catch(()=>null);if(b){const r=await sbAssets.upload(b,a.name||'archivo');p[k]={...a,id:r.id}}}
+    await persist(p);n++}
+  return n}
+function ofrecerSubida(){let L=[];try{L=JSON.parse(localStorage.getItem(LS)||'[]')}catch{}
+  const nuevos=L.filter(p=>p&&p.id&&!P.some(x=>x.id===p.id));const n=$('note');
+  if(!nuevos.length||localStorage.getItem(LS+'-subido'))return;
+  n.style.display='block';n.innerHTML='';n.append(`Este navegador tiene ${nuevos.length} proyecto(s) guardados antes de usar la base compartida. `);
+  const b=document.createElement('button');b.type='button';b.className='pri';b.textContent='Subirlos a la base compartida';
+  const x=document.createElement('button');x.type='button';x.className='btn';x.textContent='No, ignorar';x.style.marginLeft='6px';
+  b.onclick=async()=>{b.disabled=x.disabled=true;b.textContent='Subiendo…';
+    try{const k=await subirProyectos(nuevos,getFile);localStorage.setItem(LS+'-subido','1');n.style.display='none';toast(`${k} proyecto(s) subidos a la base compartida`)}
+    catch(e){b.disabled=x.disabled=false;b.textContent='Reintentar';toast('No se pudo subir: '+(e?.message||e))}};
+  x.onclick=()=>{localStorage.setItem(LS+'-subido','1');n.style.display='none'};
+  n.append(b,x)}
 function stopShared(){me=null;if(live&&live!==true)sb.removeChannel(live);live=null;P=[];closeP?.();render();showLogin('entrar')}
 $('lForgot').onclick=()=>showLogin(mode==='entrar'?'olvido':'entrar');
 $('logout').onclick=async()=>{await sb.auth.signOut();stopShared()};
@@ -488,7 +506,7 @@ $('exp').onclick=async()=>{const files={};
 $('imp').onclick=()=>{$('impFile').value='';$('impFile').click()};
 $('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!Array.isArray(d.proyectos))throw 0;
-    if(sb){for(const p of d.proyectos)if(p&&p.id)await persist(p);toast(`Respaldo importado: ${d.proyectos.length} proyecto(s)`);return}
+    if(sb){const A=d.archivos||{};const k=await subirProyectos(d.proyectos,async id=>A[id]?await (await fetch(A[id])).blob():null);toast(`Respaldo importado: ${k} proyecto(s)`);return}
     for(const[id,u]of Object.entries(d.archivos||{})){const b=await (await fetch(u)).blob();await idbDo('readwrite',st=>st.put(b,id))}
     for(const p of d.proyectos){if(!p||!p.id)continue;const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p}
     saveLocal();render();toast(`Respaldo importado: ${d.proyectos.length} proyecto(s)`)}catch{toast('El archivo no es un respaldo válido')}};
