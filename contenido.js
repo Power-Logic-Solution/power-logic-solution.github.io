@@ -1,7 +1,7 @@
 // ============================================================
 //  CONTENIDO DEL PORTAFOLIO — Power Logic Solutions
 //  Edita los textos aquí; el diseño se actualiza solo.
-//  Fotos: súbelas a "portafolio/fotos/" y pon  foto: "fotos/nombre.jpg"
+//  Fotos: súbelas a "fotos/" y pon  foto: "fotos/nombre.jpg"
 // ============================================================
 window.SITIO = {
   empresa: "Power Logic Solutions",

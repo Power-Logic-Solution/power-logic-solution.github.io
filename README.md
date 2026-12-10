@@ -8,11 +8,13 @@ Página web para registrar proyectos y llevar cada orden hasta el cobro:
 - Adjuntos: cotización, factura PDF/XML y orden de compra.
 - Estados de seguimiento, totales y **planilla de retenciones** (copiar a Excel o descargar CSV).
 
-Página publicada: https://dayler23.github.io/powerlogic-proyectos/
+Páginas publicadas:
+- Portafolio: https://power-logic-solution.github.io/ (archivos en la raíz: `index.html`, `contenido.js`, `fotos/`)
+- Cotizaciones: https://power-logic-solution.github.io/cotizaciones/ (carpeta `cotizaciones/`)
 
 ## Guardar datos compartidos, con usuario y contraseña
 
-Mientras `config.js` esté vacío, cada navegador guarda sus propios datos.
+Mientras `cotizaciones/config.js` esté vacío, cada navegador guarda sus propios datos.
 Con **Supabase** (gratis) todos los usuarios autorizados ven y guardan los mismos proyectos y archivos,
 y nadie sin cuenta puede verlos.
 
@@ -47,7 +49,7 @@ create policy "archivos usuarios" on storage.objects for all to authenticated
 4. **Authentication → Users → Add user → Create new user**: escribe el correo y una contraseña
    de cada persona y marca **Auto Confirm User**.
 5. **Authentication → URL Configuration**: en **Site URL** pon la dirección de la página
-   (por ejemplo `https://powerlogic-proyectos.vercel.app`) y agrégala también en **Redirect URLs**,
-   junto con `https://dayler23.github.io/powerlogic-proyectos/` (para "¿Olvidaste tu contraseña?").
+   (`https://power-logic-solution.github.io`) y agrégala también en **Redirect URLs**,
+   junto con `https://power-logic-solution.github.io/cotizaciones/` (para "¿Olvidaste tu contraseña?").
 6. **Project Settings → API**: copia **Project URL** y la clave **anon / publishable**
-   (nunca la `service_role` / `secret`) y ponlas en `config.js`.
+   (nunca la `service_role` / `secret`) y ponlas en `cotizaciones/config.js`.
