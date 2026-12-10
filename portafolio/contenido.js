@@ -59,7 +59,7 @@ window.SITIO = {
 
   proyectos: [
     { categoria: "seguridad", nombre: "Sistema de Gestión de Seguridad Industrial", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], foto: "fotos/seguridad-bata.jpg",
+      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], foto: "fotos/seguridad.jpg",
       desafio: ["Información dispersa en múltiples documentos.", "Acceso lento a datos y reportes desactualizados.", "Procesos manuales propensos a errores."],
       solucion: ["Aplicación personalizada que integra toda la información en una sola plataforma.", "Automatización de reportes digitales en tiempo real.", "Acceso inmediato desde cualquier dispositivo."],
       resultados: ["Datos siempre actualizados y accesibles en una sola plataforma.", "Reducción de errores al eliminar procesos manuales.", "Reportes en tiempo real, automáticos y personalizados."] },
@@ -120,5 +120,5 @@ window.SITIO = {
   tecnologias: ["Microsoft 365", "Power Apps", "Power Automate", "Power BI", "SharePoint", "Microsoft Teams"],
   requisito: "Solo necesitas una cuenta de Microsoft 365 (planes desde US$ 6 por usuario al mes).",
 
-  clientes: ["BATA", "Unilever"]
+  clientes: []
 };
