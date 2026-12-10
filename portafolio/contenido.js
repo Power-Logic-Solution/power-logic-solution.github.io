@@ -11,7 +11,7 @@ window.SITIO = {
   telefonos: ["+591 73790000", "+591 78328568"],
   correo: "p.logicsolutions@gmail.com",
   instagram: "power_logicsolutions",
-  ciudad: "Bolivia",
+  ciudad: "Cochabamba, Bolivia",
 
   titulo: "Seamos tu aliado digital",
   intro: "Somos un equipo especializado en soluciones digitales con Microsoft Power Platform. Diseñamos e implementamos aplicaciones y flujos automatizados que permiten a las empresas reducir procesos manuales, mejorar el control operativo y tomar mejores decisiones.",
