@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power Logic Solutions — Ingeniería eléctrica y automatización</title>
+<meta name="description" content="Power Logic Solutions: tableros eléctricos y de control, automatización industrial, instalaciones eléctricas, mantenimiento y calidad de energía en Bolivia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira:ital,wght@0,600;0,700;1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident industrial firm, technical but warm; clear offers, easy contact.
+   IDEA: the open electrical cabinet — neat rails of breakers, a PLC, wires — the work itself shown as the hero.
+   PICTURE: illustrated control panel fed by the logo's green speed lines, glowing at night.
+   COLOUR and TYPE: logo green #0b846b, deep #0a7360, night green #062b23, white; Saira (logo-like italic) + Inter.
+   LAYOUT: sticky nav, dark hero with scene, services grid, projects with filter, process, sectors band, contact, footer. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1714);--ink:light-dark(#10201c,#e6f0ed);--mut:light-dark(#566661,#9fb5ae);--rule:light-dark(#d3e0dc,#23372f);--pan:light-dark(#eef6f3,#10221d);--card:light-dark(#fff,#0f1f1b);--g:#0b846b;--gd:#0a7360;--gl:#4fc7a8;--hd:#062b23}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,8vw,104px) 0}
+h1,h2,h3{font-family:Saira,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,58px);font-weight:700}
+h2{font-size:clamp(30px,3.8vw,44px);font-weight:700}
+h3{font-size:21px;font-weight:600}
+p{margin:0}
+a{color:inherit}
+.lede{font-size:clamp(17px,1.6vw,19px);max-width:60ch}
+.kick{font:600 15px Inter,sans-serif;color:var(--g);margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:6px;font:600 16px Inter,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn.pri{background:var(--g);color:#fff}.btn.pri:hover{background:var(--gd)}
+.btn.sec{border-color:rgb(255 255 255/.45);color:#fff}.btn.sec:hover{background:rgb(255 255 255/.08)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gl);outline-offset:3px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--hd);color:#fff;border-bottom:1px solid rgb(255 255 255/.08)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:68px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo svg{width:64px;height:auto}
+.wm{font:italic 800 19px/.92 Saira,sans-serif}.wm small{display:block;font-size:.66em;margin-top:2px}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;font-size:15px}
+.links a:hover{background:rgb(255 255 255/.08)}
+nav .btn{min-height:44px;padding:0 18px}
+.menu{display:none;background:none;border:1px solid rgb(255 255 255/.3);color:#fff;border-radius:6px;min-height:44px;min-width:44px;font-size:20px}
+/* hero */
+.hero{background:radial-gradient(1200px 600px at 80% 30%,#0d4a3c 0,transparent 60%),var(--hd);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(40px,6vw,80px);padding-bottom:clamp(40px,6vw,80px)}
+.hero .lede{color:#c5e2d9;margin-top:20px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:30px;font-size:14.5px;color:#a9d3c6}
+.chips span{display:flex;align-items:center;gap:8px}.chips span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gl)}
+.scene{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px rgb(0 0 0/.35))}
+/* services */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:40px}
+.head p{color:var(--mut);max-width:52ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.svc{background:var(--card);padding:30px 28px 32px;display:flex;flex-direction:column;gap:12px}
+.svc svg{width:52px;height:52px;color:var(--g)}
+.svc p{color:var(--mut)}
+.svc a{margin-top:auto;padding-top:6px;color:var(--g);font-weight:600;text-decoration:none}
+.svc a:hover{text-decoration:underline}
+/* projects */
+.work{background:var(--pan)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filters button{font:500 15px Inter,sans-serif;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--hd);color:#fff;border-color:var(--hd)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card{background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--rule);display:flex;flex-direction:column}
+.card .ph{aspect-ratio:16/10;background:var(--hd);position:relative;overflow:hidden}
+.card .ph img,.card .ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .tx{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px}
+.card .meta{font-size:13.5px;color:var(--g);font-weight:600}
+.card p{color:var(--mut);font-size:15.5px}
+.sample{font-size:13px;color:var(--mut);margin-top:18px}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:linear-gradient(90deg,var(--g),var(--gl))}
+.step{position:relative}
+.step i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--g);color:#fff;margin-bottom:18px;box-shadow:0 0 0 8px var(--bg)}
+.step i svg{width:26px;height:26px}
+.step p{color:var(--mut);margin-top:8px}
+/* sectors */
+.sect{background:var(--hd);color:#fff}
+.sect .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.sect p{color:#c5e2d9;margin-top:14px}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tags span{border:1px solid rgb(255 255 255/.25);padding:10px 18px;border-radius:999px;font-weight:500}
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px)}
+.info{display:flex;flex-direction:column;gap:18px;margin-top:26px}
+.info div{display:flex;gap:14px;align-items:flex-start}
+.info svg{width:24px;height:24px;color:var(--g);flex:none;margin-top:2px}
+.info b{display:block;font-size:14px;color:var(--mut);font-weight:500}
+.info a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+form{background:var(--pan);border-radius:12px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{font-size:14.5px;font-weight:500;display:block}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:16px Inter,sans-serif;min-height:48px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.full{grid-column:1/-1}
+.fnote{font-size:14px;color:var(--mut)}
+/* footer */
+footer{background:#041e18;color:#a9c9bf;padding:48px 0 32px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:28px 60px;justify-content:space-between}
+footer .logo{color:#fff}
+footer nav{all:unset;display:flex;flex-wrap:wrap;gap:8px 22px}
+footer a{text-decoration:none}footer a:hover{color:#fff}
+.copy{width:100%;border-top:1px solid rgb(255 255 255/.1);padding-top:20px;font-size:13.5px}
+.wa{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.wa[hidden]{display:none}
+.wa svg{width:30px;height:30px;color:#fff}
+/* motion */
+@keyframes flow{to{stroke-dashoffset:-40}}
+.flow{stroke-dasharray:14 26;animation:flow 1.6s linear infinite}
+@keyframes blink{50%{opacity:.25}}.led{animation:blink 1.8s steps(2) infinite}
+@media(prefers-reduced-motion:reduce){.flow,.led{animation:none}html{scroll-behavior:auto}}
+@media(max-width:960px){.grid,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps::before{display:none}}
+@media(max-width:860px){.menu{display:block}.links{display:none;width:100%;flex-direction:column;padding-bottom:12px}nav.open .links{display:flex}nav .btn.top{display:none}
+  .hero .wrap,.sect .wrap,.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid,.cards,.steps{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr)}.cta .btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="95 10 1580 495"><path fill="#0b846b" d="M622 18C640 80 690 105 740 107L860 108C910 110 935 125 936 155L132 155A31 31 0 0 0 132 218L1155 218A36 36 0 0 1 1155 290L346 290A30 30 0 0 0 346 351L943 351C930 390 905 402 880 405L720 412C680 415 645 440 615 498L1100 500C1170 500 1225 478 1272 437C1282 430 1290 427 1300 427L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91L1315 91C1300 91 1290 88 1285 82C1235 35 1180 16 1100 16Z"/><path fill="#0a7360" d="M1602 91L1397 428L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91Z"/></symbol>
+    <symbol id="i-tablero" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="30" height="38" rx="3"/><path d="M14 13h20M14 22h20M14 31h20"/><path d="M17 10v6M23 10v6M29 10v6M17 19v6M23 19v6"/></symbol>
+    <symbol id="i-plc" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="36" height="24" rx="3"/><rect x="11" y="17" width="12" height="9" rx="1"/><circle cx="30" cy="19" r="1.6"/><circle cx="36" cy="19" r="1.6"/><path d="M28 28h10M11 31h12M14 36v6M24 36v6M34 36v6"/></symbol>
+    <symbol id="i-rayo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M27 4 11 27h12l-3 17 17-24H25z"/></symbol>
+    <symbol id="i-llave" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6a10 10 0 0 0-9 14L6 35l7 7 15-15a10 10 0 0 0 14-9l-6 6-6-1-1-6 6-6a10 10 0 0 0-5-5z"/></symbol>
+    <symbol id="i-onda" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h4c4 0 5-14 9-14s5 28 9 28 5-28 9-28 5 14 9 14h0"/><path d="M4 42h40" opacity=".5"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="38" height="26" rx="3"/><path d="M17 41h14M24 33v8M10 26l7-8 6 5 7-9 8 8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.5 11.5 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></symbol>
+  </defs>
+</svg>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#inicio" aria-label="Power Logic Solutions, inicio"><svg viewBox="95 10 1580 495" aria-hidden="true"><use href="#mark"/></svg><span class="wm">POWER LOGIC<small>SOLUTIONS</small></span></a>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Abrir menú">☰</button>
+  <div class="links" id="links"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="#como">Cómo trabajamos</a><a href="#contacto">Contacto</a></div>
+  <a class="btn pri top" href="#contacto">Solicitar cotización</a>
+</div></nav>
+
+<header class="hero" id="inicio"><div class="wrap">
+  <div>
+    <h1 id="titulo">Ingeniería eléctrica y automatización para la industria</h1>
+    <p class="lede" id="intro"></p>
+    <div class="cta"><a class="btn pri" href="#contacto">Solicitar cotización</a><a class="btn sec" href="#proyectos">Ver proyectos</a></div>
+    <div class="chips"><span>Tableros a medida</span><span>PLC y SCADA</span><span>Baja y media tensión</span></div>
+  </div>
+  <svg class="scene" viewBox="0 0 640 520" role="img" aria-label="Ilustración de un tablero eléctrico abierto con interruptores, un PLC y cables">
+    <defs>
+      <linearGradient id="cab" x1="0" x2="1"><stop offset="0" stop-color="#dfe8e5"/><stop offset="1" stop-color="#b9c8c3"/></linearGradient>
+      <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7f6"/><stop offset="1" stop-color="#d8e2df"/></linearGradient>
+      <linearGradient id="door" x1="0" x2="1"><stop offset="0" stop-color="#a9bab5"/><stop offset="1" stop-color="#d4dedb"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc7a8" stop-opacity=".55"/><stop offset="1" stop-color="#4fc7a8" stop-opacity="0"/></radialGradient>
+      <g id="brk"><rect width="22" height="58" rx="3" fill="#fbfcfc" stroke="#9fb0ab"/><rect x="5" y="20" width="12" height="16" rx="2" fill="#0b846b"/><rect x="7" y="6" width="8" height="5" rx="1" fill="#c9d4d1"/><rect x="7" y="46" width="8" height="5" rx="1" fill="#c9d4d1"/></g>
+      <g id="term"><rect width="10" height="30" rx="1.5" fill="#7a8a86"/><rect x="2" y="4" width="6" height="5" fill="#cfd9d6"/><rect x="2" y="21" width="6" height="5" fill="#cfd9d6"/></g>
+    </defs>
+    <ellipse cx="380" cy="260" rx="280" ry="230" fill="url(#glow)"/>
+    <!-- speed lines from the logo feeding the panel -->
+    <g stroke-linecap="round" fill="none">
+      <path d="M10 214H250" stroke="#0b846b" stroke-width="22"/>
+      <path d="M80 262H250" stroke="#0b846b" stroke-width="22"/>
+      <path d="M10 214H250" stroke="#bff2e2" stroke-width="3" class="flow"/>
+      <path d="M80 262H250" stroke="#bff2e2" stroke-width="3" class="flow"/>
+    </g>
+    <!-- floor shadow -->
+    <ellipse cx="420" cy="492" rx="190" ry="16" fill="#000" opacity=".35"/>
+    <!-- cabinet -->
+    <rect x="250" y="40" width="300" height="440" rx="10" fill="url(#cab)"/>
+    <rect x="250" y="40" width="300" height="440" rx="10" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+    <rect x="268" y="58" width="264" height="404" rx="4" fill="url(#inside)"/>
+    <!-- cable ducts -->
+    <rect x="278" y="68" width="244" height="18" rx="2" fill="#c3cecb"/><rect x="278" y="192" width="244" height="14" rx="2" fill="#c3cecb"/><rect x="278" y="316" width="244" height="14" rx="2" fill="#c3cecb"/><rect x="278" y="434" width="244" height="18" rx="2" fill="#c3cecb"/>
+    <!-- DIN rail 1: main breakers -->
+    <rect x="284" y="124" width="232" height="8" fill="#8fa19c"/>
+    <use href="#brk" x="292" y="99"/><use href="#brk" x="318" y="99"/><use href="#brk" x="344" y="99"/>
+    <rect x="378" y="96" width="64" height="66" rx="4" fill="#fbfcfc" stroke="#9fb0ab"/><rect x="390" y="112" width="40" height="22" rx="2" fill="#062b23"/><text x="410" y="128" font-family="Inter,sans-serif" font-size="11" fill="#4fc7a8" text-anchor="middle">380V</text><circle cx="398" cy="148" r="4" fill="#0b846b"/><circle cx="422" cy="148" r="4" fill="#e9a23b"/>
+    <use href="#brk" x="452" y="99"/><use href="#brk" x="478" y="99"/>
+    <!-- DIN rail 2: PLC -->
+    <rect x="284" y="250" width="232" height="8" fill="#8fa19c"/>
+    <rect x="292" y="218" width="118" height="74" rx="4" fill="#25332f"/>
+    <rect x="300" y="226" width="40" height="26" rx="2" fill="#0b846b"/><text x="320" y="244" font-family="Saira,sans-serif" font-weight="700" font-size="12" fill="#fff" text-anchor="middle">PLC</text>
+    <g fill="#4fc7a8"><circle class="led" cx="352" cy="232" r="3"/><circle cx="362" cy="232" r="3"/><circle class="led" cx="372" cy="232" r="3" style="animation-delay:.6s"/><circle cx="382" cy="232" r="3"/><circle cx="392" cy="232" r="3" fill="#e9a23b"/></g>
+    <g fill="#55635f"><rect x="300" y="262" width="102" height="8" rx="1"/><rect x="300" y="276" width="102" height="8" rx="1"/></g>
+    <rect x="418" y="218" width="40" height="74" rx="4" fill="#25332f"/><rect x="425" y="228" width="26" height="14" rx="2" fill="#3a4a45"/>
+    <rect x="466" y="218" width="42" height="74" rx="4" fill="#e9eef0" stroke="#9fb0ab"/><circle cx="487" cy="244" r="10" fill="#c9d4d1" stroke="#7a8a86"/><rect x="474" y="266" width="26" height="12" rx="2" fill="#0b846b"/>
+    <!-- DIN rail 3: terminals + contactors -->
+    <rect x="284" y="378" width="232" height="8" fill="#8fa19c"/>
+    <g><use href="#term" x="292" y="366"/><use href="#term" x="304" y="366"/><use href="#term" x="316" y="366"/><use href="#term" x="328" y="366"/><use href="#term" x="340" y="366"/><use href="#term" x="352" y="366"/><use href="#term" x="364" y="366"/></g>
+    <rect x="386" y="346" width="52" height="70" rx="4" fill="#fbfcfc" stroke="#9fb0ab"/><rect x="398" y="360" width="28" height="12" rx="2" fill="#0b846b"/><rect x="396" y="388" width="32" height="18" rx="2" fill="#dfe6e4"/>
+    <rect x="448" y="346" width="52" height="70" rx="4" fill="#fbfcfc" stroke="#9fb0ab"/><rect x="460" y="360" width="28" height="12" rx="2" fill="#0b846b"/><rect x="458" y="388" width="32" height="18" rx="2" fill="#dfe6e4"/>
+    <!-- wires -->
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M303 157v35M329 157v35M355 157v35" stroke="#1f2a27"/>
+      <path d="M463 157v35M489 157v35" stroke="#b5462f"/>
+      <path d="M320 292v24M350 292v24M380 292v24" stroke="#2d6bb3"/>
+      <path d="M412 330v16M474 330v16" stroke="#1f2a27"/>
+      <path d="M297 396v38M321 396v38M345 396v38M369 396v38" stroke="#0b846b"/>
+    </g>
+    <!-- open door -->
+    <path d="M550 44 620 70V476L550 478Z" fill="url(#door)"/>
+    <path d="M556 60 612 82V456L556 462Z" fill="none" stroke="#fff" stroke-opacity=".5"/>
+    <rect x="572" y="150" width="26" height="40" rx="3" fill="#fff" opacity=".85" transform="skewY(18) translate(0 -190)"/>
+    <path d="M582 248v34" stroke="#6f7f7a" stroke-width="6" stroke-linecap="round"/>
+    <!-- feed cables entering the panel -->
+    <path d="M250 214c14 0 20 0 28 0" stroke="#0b846b" stroke-width="22" stroke-linecap="round"/>
+    <path d="M250 262h28" stroke="#0b846b" stroke-width="22" stroke-linecap="round"/>
+  </svg>
+</div></header>
+
+<main>
+<section class="band" id="servicios"><div class="wrap">
+  <div class="head"><div><p class="kick">Servicios</p><h2>Lo que hacemos</h2></div><p>Soluciones completas: estudio, diseño, fabricación, instalación, programación y mantenimiento.</p></div>
+  <div class="grid" id="svcs"></div>
+</div></section>
+
+<section class="band work" id="proyectos"><div class="wrap">
+  <div class="head"><div><p class="kick">Portafolio</p><h2>Proyectos realizados</h2></div><p>Una muestra de nuestro trabajo en distintos tipos de instalaciones.</p></div>
+  <div class="filters" id="filters" role="group" aria-label="Filtrar proyectos"></div>
+  <div class="cards" id="cards"></div>
+  <p class="sample" id="sample" hidden>Proyectos de ejemplo: se reemplazarán por trabajos reales.</p>
+</div></section>
+
+<section class="band" id="como"><div class="wrap">
+  <div class="head"><div><p class="kick">Cómo trabajamos</p><h2>De la primera visita a la puesta en marcha</h2></div></div>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band sect"><div class="wrap">
+  <div><h2>Trabajamos con empresas de distintos sectores</h2><p>Adaptamos cada solución a las normas, al proceso y al presupuesto de cada cliente.</p></div>
+  <div class="tags" id="tags"></div>
+</div></section>
+
+<section class="band contact" id="contacto"><div class="wrap">
+  <div>
+    <p class="kick">Contacto</p><h2>Cuéntanos tu proyecto</h2>
+    <p class="lede" style="margin-top:16px;color:var(--mut)">Te respondemos con una propuesta y una cotización sin compromiso.</p>
+    <div class="info" id="info"></div>
+  </div>
+  <form id="form" novalidate>
+    <label>Nombre<input id="fNom" required autocomplete="name"></label>
+    <label>Empresa<input id="fEmp" autocomplete="organization"></label>
+    <label class="full">Servicio de interés<select id="fSvc"></select></label>
+    <label class="full">¿Qué necesitas?<textarea id="fMsg" required placeholder="Describe brevemente tu proyecto, ubicación y plazos"></textarea></label>
+    <div class="full" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <button class="btn pri" type="submit" id="send">Enviar mensaje</button>
+      <span class="fnote" id="fnote" role="status"></span>
+    </div>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a class="logo" href="#inicio"><svg viewBox="95 10 1580 495" aria-hidden="true"><use href="#mark"/></svg><span class="wm">POWER LOGIC<small>SOLUTIONS</small></span></a>
+  <nav aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="#como">Cómo trabajamos</a><a href="#contacto">Contacto</a></nav>
+  <div id="fcontact"></div>
+  <p class="copy" id="copy"></p>
+</div></footer>
+<a class="wa" id="wa" hidden aria-label="Escríbenos por WhatsApp" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg></a>
+
+<script src="contenido.js"></script>
+<script>
+{
+const S=window.SITIO||{};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS=['tablero','plc','rayo','llave','onda','monitor'];
+const ic=n=>`<svg aria-hidden="true"><use href="#i-${ICONS.includes(n)?n:'rayo'}"/></svg>`;
+const waNum=String(S.whatsapp||'').replace(/\D/g,'');
+const waLink=t=>`https://wa.me/${waNum}?text=${encodeURIComponent(t)}`;
+
+if(S.titulo)$('titulo').textContent=S.titulo;
+$('intro').textContent=S.intro||'';
+
+const svcs=S.servicios||[];
+$('svcs').innerHTML=svcs.map(s=>`<article class="svc">${ic(s.icono)}<h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p><a href="#contacto" data-svc="${esc(s.nombre)}">Cotizar este servicio →</a></article>`).join('');
+$('fSvc').innerHTML='<option value="">Elige una opción</option>'+svcs.map(s=>`<option>${esc(s.nombre)}</option>`).join('')+'<option>Otro</option>';
+$('svcs').addEventListener('click',e=>{const a=e.target.closest('[data-svc]');if(a)$('fSvc').value=a.dataset.svc});
+
+/* projects */
+const P=S.proyectos||[],catIcon={Tableros:'tablero',Automatización:'plc',Instalaciones:'rayo',Mantenimiento:'llave',Energía:'onda'};
+const cats=[...new Set(P.map(p=>p.categoria).filter(Boolean))];let cat='';
+function cover(p,i){
+  if(p.foto)return `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`;
+  const hue=['#0b846b','#0a7360','#11594a','#0e6b57'][i%4];
+  return `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="${hue}"/><g stroke="#fff" stroke-opacity=".14" stroke-width="12" stroke-linecap="round"><path d="M-10 70H170"/><path d="M40 104H200"/><path d="M-10 138H120"/></g><circle cx="238" cy="100" r="58" fill="#062b23" opacity=".35"/><g color="#fff" transform="translate(206 68)"><svg width="64" height="64"><use href="#i-${catIcon[p.categoria]||'rayo'}"/></svg></g></svg>`;
+}
+function drawCards(){
+  $('filters').innerHTML=[['','Todos'],...cats.map(c=>[c,c])].map(([v,l])=>`<button type="button" data-c="${esc(v)}" aria-pressed="${cat===v}">${esc(l)}</button>`).join('');
+  $('cards').innerHTML=P.map((p,i)=>[p,i]).filter(([p])=>!cat||p.categoria===cat).map(([p,i])=>`<article class="card"><div class="ph">${cover(p,i)}</div><div class="tx"><span class="meta">${esc([p.categoria,p.anio].filter(Boolean).join(' · '))}</span><h3>${esc(p.nombre)}</h3><p>${esc(p.texto)}</p></div></article>`).join('');
+}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;drawCards()});
+drawCards();$('sample').hidden=!S.proyectosSonEjemplo;
+
+const stepIc=['pin','mail','llave','rayo'];
+$('steps').innerHTML=(S.pasos||[]).map((s,i)=>`<div class="step"><i><svg aria-hidden="true"><use href="#i-${['pin','mail','tablero','rayo'][i]||'rayo'}"/></svg></i><h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p></div>`).join('');
+$('tags').innerHTML=(S.sectores||[]).map(t=>`<span>${esc(t)}</span>`).join('');
+
+/* contact info */
+const rows=[];
+if(waNum)rows.push(['i-wa','WhatsApp',`<a href="${waLink('Hola, quiero información sobre sus servicios.')}" target="_blank" rel="noopener">${esc(S.telefono||'+'+waNum)}</a>`]);
+else if(S.telefono)rows.push(['i-tel','Teléfono',esc(S.telefono)]);
+if(S.correo)rows.push(['i-mail','Correo',`<a href="mailto:${esc(S.correo)}">${esc(S.correo)}</a>`]);
+if(S.direccion||S.ciudad)rows.push(['i-pin','Ubicación',esc([S.direccion,S.ciudad].filter(Boolean).join(', '))]);
+if(S.horario)rows.push(['i-reloj','Horario',esc(S.horario)]);
+$('info').innerHTML=rows.map(r=>`<div><svg aria-hidden="true"><use href="#${r[0]}"/></svg><span><b>${r[1]}</b>${r[2]}</span></div>`).join('');
+$('fcontact').innerHTML=[S.telefono&&esc(S.telefono),S.correo&&esc(S.correo),S.ciudad&&esc(S.ciudad)].filter(Boolean).join('<br>');
+$('copy').textContent=`© ${new Date().getFullYear()} ${S.empresa||'Power Logic Solutions'}. Todos los derechos reservados.`;
+if(waNum){$('wa').href=waLink('Hola, quiero información sobre sus servicios.');$('wa').hidden=false;$('send').textContent='Enviar por WhatsApp'}
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('fNom').value.trim(),m=$('fMsg').value.trim();
+  if(!n){$('fNom').focus();$('fnote').textContent='Escribe tu nombre.';return}
+  if(!m){$('fMsg').focus();$('fnote').textContent='Cuéntanos qué necesitas.';return}
+  const txt=`Hola ${S.empresa||''}, soy ${n}${$('fEmp').value.trim()?' de '+$('fEmp').value.trim():''}.\n${$('fSvc').value?'Servicio: '+$('fSvc').value+'\n':''}${m}`;
+  if(waNum){location.href=waLink(txt);$('fnote').textContent='Abriendo WhatsApp…'}
+  else if(S.correo){location.href=`mailto:${S.correo}?subject=${encodeURIComponent('Solicitud de cotización — '+n)}&body=${encodeURIComponent(txt)}`;$('fnote').textContent='Abriendo tu correo…'}
+  else $('fnote').textContent='Pronto publicaremos nuestros datos de contacto.';
+});
+
+/* mobile menu */
+$('menu').onclick=()=>{const o=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
+$('links').addEventListener('click',e=>{if(e.target.closest('a')){$('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false')}});
+}
+</script>
+</body>
+</html>
