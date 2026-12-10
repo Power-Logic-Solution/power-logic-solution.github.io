@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguimiento de órdenes — Power Logic Solutions</title>
+<meta name="claude:search" content="Tracker de proyectos y órdenes: cada proyecto lleva su cotización por conceptos con cálculo de IVA y retenciones, fechas de cotización, facturación y pago, folio de orden de compra, adjuntos de cotización y factura, y un estado. Muestra totales cotizados, por facturar, por cobrar y cobrados, con buscador y filtro por estado. Similar a un CRM o libro de órdenes de compra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sober work ledger, numbers first, clear status at a glance.
+   IDEA: a purchase-order book — each order a ruled line, money in right-aligned columns.
+   PICTURE: the live pipeline ribbon of money by stage, then the order ledger itself.
+   COLOUR and TYPE: white, ink #121212, red #e3120b accent, slate #2e6f8e, pale panels #e3ecf0; Source Serif 4 titles + Inter.
+   LAYOUT: red tab, title row with "Nuevo proyecto", four ruled figures, pipeline ribbon, ledger table; drawer editor. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mut:light-dark(#5b6670,#9fb0bb);--rule:light-dark(#d5dde2,#2a3943);--pan:light-dark(#e3ecf0,#18262e);--red:#e3120b;--sl:light-dark(#2e6f8e,#6fb3d3);--card:light-dark(#fff,#132028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;margin-bottom:14px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:26px}h3{font-size:19px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.sub{color:var(--mut);margin:8px 0 0}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{border-color:transparent;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,tr:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:26px}
+.figs div{padding:14px 16px 12px 0;border-bottom:1px solid var(--rule)}
+.figs div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.figs b{display:block;font:600 clamp(22px,2.8vw,32px)/1.1 "Source Serif 4",serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mut)}
+.pipe{margin-top:26px}
+.ribbon{display:flex;height:56px;background:var(--pan);border-radius:3px;overflow:hidden}
+.ribbon i{display:block;height:100%;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}
+.legend button{min-height:36px;padding:0 10px;font-weight:500;font-size:14px}
+.legend button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 10px}
+input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+.tools input{flex:1 1 260px;width:auto}.tools select{flex:0 1 220px;width:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:8px;border-bottom:2px solid var(--ink)}
+td{padding:12px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--pan)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.small{font-size:13px;color:var(--mut)}
+.empty{padding:48px 16px;text-align:center;color:var(--mut);border:1px dashed var(--rule);margin-top:12px}
+.note{background:var(--pan);padding:10px 14px;font-size:14px;margin-top:16px;display:none}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;z-index:10}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--bg);z-index:11;overflow-y:auto;transform:translateX(100%);transition:transform .25s,visibility .25s;visibility:hidden;box-shadow:-8px 0 30px rgb(0 0 0/.2)}
+.open .scrim{display:block}.open .drawer{transform:none;visibility:visible}
+.dh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);padding:12px max(3vw,16px);display:flex;gap:10px;align-items:center;z-index:2}
+.dh h2{flex:1;font-size:22px}
+.db{padding:16px max(3vw,16px) 40px}
+fieldset{border:0;border-top:2px solid var(--ink);margin:22px 0 0;padding:12px 0 0}
+legend{font:600 19px "Source Serif 4",serif;padding:0 8px 0 0}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-size:14px;font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px}
+.full{grid-column:1/-1}
+.items td{padding:6px 4px;vertical-align:middle}.items input{min-height:40px}
+.items .del{min-height:40px;padding:0 10px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
+.sum{background:var(--pan);padding:14px 16px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums}
+.sum .tot{border-top:2px solid var(--ink);margin-top:6px;padding-top:8px;font:600 24px "Source Serif 4",serif}
+.att{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.att b{flex:1 1 180px;font-size:15px}
+.att a{color:var(--sl);overflow-wrap:anywhere}
+.hist{font-size:14px;color:var(--mut);padding-left:18px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;z-index:20;display:none;font-size:15px}
+.confirm{display:none;background:var(--pan);padding:12px;margin-top:10px;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0;padding-left:0}.calc,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--rule)}}
+@media(prefers-reduced-motion:reduce){.drawer,.ribbon i{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tab">Power Logic Solutions</span>
+  <div class="top">
+    <div><h1>Seguimiento de órdenes y cotizaciones</h1>
+    <p class="sub" id="lead">Cargando proyectos…</p></div>
+    <button class="pri" id="nuevo">+ Nuevo proyecto</button>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="pipe"><div class="ribbon" id="ribbon" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
+  <div class="note" id="note"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar por proyecto, cliente, OC o factura" aria-label="Buscar">
+    <select id="fEst" aria-label="Filtrar por estado"></select>
+    <select id="orden" aria-label="Ordenar"><option value="act">Más recientes</option><option value="fac">Fecha de facturación</option><option value="tot">Mayor total</option></select>
+    <button type="button" id="exp" hidden>Exportar respaldo</button>
+    <button type="button" id="imp" hidden>Importar respaldo</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+  <table class="stack"><thead><tr><th>Proyecto</th><th>Cliente</th><th>Estado</th><th>Cotización</th><th>Facturación</th><th class="n">Total c/IVA</th><th>Docs</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="empty" id="empty" hidden>Aún no hay proyectos. Pulsa “Nuevo proyecto” para registrar la primera cotización.</div>
+</div></header>
+
+<div id="dw">
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTit">
+  <div class="dh"><h2 id="dTit">Proyecto</h2><button class="ghost" id="cerrar" aria-label="Cerrar">✕</button></div>
+  <form class="db" id="f" autocomplete="off">
+    <fieldset><legend>Datos del proyecto</legend><div class="g">
+      <label class="full">Nombre del proyecto<input id="nombre" required></label>
+      <label>Cliente<input id="cliente"></label>
+      <label>Contacto / correo<input id="contacto"></label>
+      <label>Folio de cotización<input id="folio"></label>
+      <label>Orden de compra (OC)<input id="oc"></label>
+      <label>Estado<select id="estado"></select></label>
+      <label>Moneda<select id="moneda"><option>MXN</option><option>USD</option><option>EUR</option><option>COP</option></select></label>
+    </div></fieldset>
+
+    <fieldset><legend>Cotización</legend>
+      <table class="items"><thead><tr><th>Concepto</th><th style="width:80px">Cant.</th><th style="width:130px">P. unitario</th><th class="n" style="width:120px">Importe</th><th style="width:48px"></th></tr></thead><tbody id="items"></tbody></table>
+      <button type="button" id="addItem" style="margin-top:8px">+ Agregar concepto</button>
+      <div class="calc">
+        <div class="g">
+          <label>Descuento %<input id="desc" type="number" min="0" max="100" step="0.01" value="0"></label>
+          <label>IVA %<input id="iva" type="number" min="0" step="0.01" value="16"></label>
+          <label>Retención IVA %<input id="retIva" type="number" min="0" step="0.01" value="0"></label>
+          <label>Retención ISR %<input id="retIsr" type="number" min="0" step="0.01" value="0"></label>
+        </div>
+        <div class="sum" id="sum" aria-live="polite"></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Fechas</legend><div class="g g3">
+      <label>Fecha de cotización<input id="fCot" type="date"></label>
+      <label>Fecha de facturación<input id="fFac" type="date"></label>
+      <label>Fecha de pago<input id="fPago" type="date"></label>
+      <label>Folio de factura<input id="folioFac"></label>
+      <label>Días de crédito<input id="credito" type="number" min="0" value="30"></label>
+      <label>Vencimiento<input id="venc" readonly tabindex="-1"></label>
+    </div></fieldset>
+
+    <fieldset><legend>Documentos</legend>
+      <div class="att"><b>Documento de cotización</b><span id="aCot" class="small">Sin archivo</span>
+        <button type="button" data-up="cot">Adjuntar</button><button type="button" id="genCot">Generar cotización</button></div>
+      <div class="att"><b>Factura (PDF)</b><span id="aFac" class="small">Sin archivo</span><button type="button" data-up="fac">Adjuntar</button></div>
+      <div class="att"><b>Factura (XML)</b><span id="aXml" class="small">Sin archivo</span><button type="button" data-up="xml">Adjuntar</button></div>
+      <div class="att"><b>Orden de compra</b><span id="aOc" class="small">Sin archivo</span><button type="button" data-up="ocd">Adjuntar</button></div>
+      <input type="file" id="file" hidden>
+      <p class="small" id="upNote"></p>
+    </fieldset>
+
+    <fieldset><legend>Notas y seguimiento</legend>
+      <textarea id="notas" aria-label="Notas" placeholder="Acuerdos, pendientes, próxima acción…"></textarea>
+      <ul class="hist" id="hist"></ul>
+    </fieldset>
+
+    <div class="actions">
+      <button class="pri" type="submit">Guardar</button>
+      <button type="button" id="cancel">Cancelar</button>
+      <button type="button" class="ghost" id="borrar" style="color:var(--red);margin-left:auto">Eliminar proyecto</button>
+    </div>
+    <div class="confirm" id="conf"><span>¿Eliminar este proyecto definitivamente?</span><button type="button" class="pri" id="sí">Sí, eliminar</button><button type="button" id="no">No</button></div>
+  </form>
+</aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const EST=[["cotizando","Cotizando","#8a96a0"],["enviada","Cotización enviada","#2e6f8e"],["oc","OC recibida","#6b4fa0"],["proceso","En proceso","#d98b00"],["entregado","Entregado","#2f8f6a"],["facturado","Facturado","#e3120b"],["pagado","Pagado","#121212"],["cancelado","Cancelado","#c4ccd2"]];
+const EN=Object.fromEntries(EST.map(e=>[e[0],e]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=(n,m='MXN')=>{try{return new Intl.NumberFormat('es-MX',{style:'currency',currency:m}).format(n)}catch{return '$'+n.toFixed(2)}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return new Date(+y,m-1,+d).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})};
+const addDays=(s,n)=>{if(!s)return '';const[y,m,d]=s.split('-');const t=new Date(+y,m-1,+d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const calc=p=>{const sub=(p.items||[]).reduce((a,i)=>a+num(i.q)*num(i.p),0);const dsc=sub*num(p.desc)/100;const base=sub-dsc;const iva=base*num(p.iva)/100;const ri=base*num(p.retIva)/100;const rr=base*num(p.retIsr)/100;return{sub,dsc,base,iva,ri,rr,tot:base+iva-ri-rr}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+
+let P=[],db=null,assets=null,dl=null,local=false,cur=null,filt='',upKind='';
+/* standalone mode (GitHub Pages, any web host): projects in localStorage, files in IndexedDB */
+const STANDALONE=typeof window.claude==='undefined';
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('pls-archivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f',mode);const rq=fn(t.objectStore('f'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)})};
+const getFile=id=>idbDo('readonly',st=>st.get(id));
+const localAssets={upload:async b=>{const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbDo('readwrite',st=>st.put(b,id));return{id}}};
+const localDl={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+
+/* ---------- storage ---------- */
+const LS='pls-proyectos-v1';
+function loadLocal(){try{P=JSON.parse(localStorage.getItem(LS)||'[]')}catch{P=[]}render()}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P))}catch{}}
+async function persist(p){
+  if(db){await db.doc('proyectos/'+p.id).set(p)}else{const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;saveLocal();render()}
+}
+async function remove(id){if(db)await db.doc('proyectos/'+id).delete();else{P=P.filter(x=>x.id!==id);saveLocal();render()}}
+function fallback(msg){if(db)return;local=true;const n=$('note');n.style.display='block';n.textContent=msg;loadLocal()}
+(async()=>{
+  if(STANDALONE){assets=localAssets;dl=localDl;local=true;$('exp').hidden=$('imp').hidden=false;
+    const n=$('note');n.style.display='block';n.textContent='Los proyectos y archivos se guardan en este navegador. Usa “Exportar respaldo” con frecuencia y “Importar respaldo” para pasarlos a otra computadora.';
+    loadLocal();syncDocsUI();return}
+  const timer=setTimeout(()=>fallback('No se pudo conectar con la base de datos compartida: los cambios se guardan sólo en este navegador.'),10000);
+  try{
+    db=await claude.use('db');
+    if(!db){clearTimeout(timer);fallback('Inicia sesión en Claude para guardar en la base compartida; por ahora los cambios se guardan sólo en este navegador.');return}
+    db.collection('proyectos').onSnapshot(s=>{clearTimeout(timer);if(local){local=false;$('note').style.display='none'}P=s.docs.map(d=>({...d.data()}));render()},e=>{clearTimeout(timer);db=null;fallback('Error al leer la base compartida ('+(e?.message||e)+'). Modo local activo.')});
+  }catch(e){clearTimeout(timer);db=null;fallback('Base compartida no disponible. Modo local activo.')}
+  try{assets=await claude.use('assets')}catch{assets=null}
+  try{dl=await claude.use('downloads')}catch{dl=null}
+  syncDocsUI();
+})();
+
+/* ---------- list ---------- */
+$('fEst').innerHTML='<option value="">Todos los estados</option>'+EST.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('');
+$('estado').innerHTML=EST.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('');
+function render(){
+  const act=P.filter(p=>p.estado!=='cancelado');
+  const T=k=>act.filter(k).reduce((a,p)=>a+calc(p).tot,0);
+  const cot=T(()=>true),porFac=T(p=>['oc','proceso','entregado'].includes(p.estado)),porCob=T(p=>p.estado==='facturado'),cob=T(p=>p.estado==='pagado');
+  const vencidas=act.filter(p=>p.estado==='facturado'&&p.fFac&&addDays(p.fFac,num(p.credito))<today()).length;
+  $('figs').innerHTML=[[cot,'Total cotizado (activos)'],[porFac,'Por facturar · OC en curso'],[porCob,'Facturado por cobrar'+(vencidas?` · ${vencidas} vencida${vencidas>1?'s':''}`:'')],[cob,'Cobrado']].map(f=>`<div><b>${esc(money(f[0]))}</b><span>${esc(f[1])}</span></div>`).join('');
+  $('lead').textContent=P.length?`${P.length} proyecto${P.length>1?'s':''} · montos en MXN con IVA incluido${local?' · guardado local':''}`:'Registra proyectos, calcula su cotización con IVA y lleva la orden hasta el cobro.';
+  const by=EST.map(e=>[e,act.filter(p=>p.estado===e[0]).reduce((a,p)=>a+calc(p).tot,0),P.filter(p=>p.estado===e[0]).length]);
+  const tot=by.reduce((a,b)=>a+b[1],0)||1;
+  $('ribbon').innerHTML=by.filter(b=>b[1]>0).map(b=>`<i style="width:${b[1]/tot*100}%;background:${b[0][2]}" title="${esc(b[0][1])}"></i>`).join('');
+  $('legend').innerHTML=by.filter(b=>b[2]).map(b=>`<button type="button" data-f="${b[0][0]}" aria-pressed="${filt===b[0][0]}"><span class="dot" style="background:${b[0][2]}"></span>${esc(b[0][1])} · ${b[2]}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase();
+  let L=P.filter(p=>(!filt||p.estado===filt)&&(!q||[p.nombre,p.cliente,p.oc,p.folio,p.folioFac].join(' ').toLowerCase().includes(q)));
+  const o=$('orden').value;
+  L.sort(o==='tot'?(a,b)=>calc(b).tot-calc(a).tot:o==='fac'?(a,b)=>(b.fFac||'').localeCompare(a.fFac||''):(a,b)=>(b.upd||0)-(a.upd||0));
+  $('rows').innerHTML=L.map(p=>{const e=EN[p.estado]||EST[0];const c=calc(p);const venc=p.estado==='facturado'&&p.fFac&&addDays(p.fFac,num(p.credito))<today();
+    const docs=[p.aCot&&'Cot.',p.aFac&&'Fact.',p.aXml&&'XML',p.aOc&&'OC'].filter(Boolean).join(' · ');
+    return `<tr tabindex="0" data-id="${esc(p.id)}"><td><b>${esc(p.nombre)}</b><div class="small">${esc([p.folio,p.oc&&('OC '+p.oc)].filter(Boolean).join(' · '))}</div></td><td>${esc(p.cliente)}</td><td><span class="pill"><span class="dot" style="background:${e[2]}"></span>${esc(e[1])}</span>${venc?'<div class="small" style="color:var(--red)">Pago vencido</div>':''}</td><td>${esc(fdate(p.fCot))}</td><td>${esc(fdate(p.fFac))}${p.folioFac?`<div class="small">${esc(p.folioFac)}</div>`:''}</td><td class="n"><b>${esc(money(c.tot,p.moneda))}</b></td><td class="small">${esc(docs)}</td></tr>`}).join('');
+  $('empty').hidden=!!L.length;$('empty').textContent=P.length?'Ningún proyecto coincide con la búsqueda.':'Aún no hay proyectos. Pulsa “Nuevo proyecto” para registrar la primera cotización.';
+}
+$('q').oninput=render;$('orden').onchange=render;
+$('fEst').onchange=e=>{filt=e.target.value;render()};
+$('legend').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=filt===b.dataset.f?'':b.dataset.f;$('fEst').value=filt;render()};
+$('rows').onclick=e=>{const r=e.target.closest('tr');if(r)openP(P.find(p=>p.id===r.dataset.id))};
+$('rows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('tr');if(r)openP(P.find(p=>p.id===r.dataset.id))}};
+
+/* ---------- editor ---------- */
+const F=['nombre','cliente','contacto','folio','oc','estado','moneda','desc','iva','retIva','retIsr','fCot','fFac','fPago','folioFac','credito','notas'];
+function nextFolio(){const y=new Date().getFullYear();const n=P.filter(p=>(p.folio||'').startsWith('PLS-'+y)).length+1;return `PLS-${y}-${String(n).padStart(3,'0')}`}
+function openP(p){
+  cur=p?JSON.parse(JSON.stringify(p)):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),estado:'cotizando',moneda:'MXN',desc:0,iva:16,retIva:0,retIsr:0,credito:30,fCot:today(),folio:nextFolio(),items:[{d:'',q:1,p:0}],hist:[]};
+  cur._estado0=p?p.estado:null;
+  for(const k of F)$(k).value=cur[k]??'';
+  $('dTit').textContent=p?p.nombre:'Nuevo proyecto';
+  $('borrar').hidden=!p;$('conf').style.display='none';
+  drawItems();syncDocsUI();
+  $('hist').innerHTML=(cur.hist||[]).slice().reverse().map(h=>`<li>${esc(fdate(h.f))} — ${esc(EN[h.e]?.[1]||h.e)}</li>`).join('');
+  $('dw').classList.add('open');setTimeout(()=>$('nombre').focus(),50);
+}
+function closeP(){$('dw').classList.remove('open');cur=null}
+$('nuevo').onclick=()=>openP(null);$('cerrar').onclick=closeP;$('cancel').onclick=closeP;$('scrim').onclick=closeP;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeP()});
+function readForm(){for(const k of F)cur[k]=$(k).value}
+function drawItems(){
+  $('items').innerHTML=cur.items.map((i,n)=>`<tr data-n="${n}"><td><input data-k="d" value="${esc(i.d)}" placeholder="Descripción" aria-label="Concepto"></td><td><input data-k="q" type="number" step="any" min="0" value="${esc(i.q)}" aria-label="Cantidad"></td><td><input data-k="p" type="number" step="0.01" min="0" value="${esc(i.p)}" aria-label="Precio unitario"></td><td class="n" data-imp>${esc(money(num(i.q)*num(i.p),cur.moneda))}</td><td><button type="button" class="del" aria-label="Quitar concepto">✕</button></td></tr>`).join('');
+  drawSum();
+}
+function drawSum(){
+  readForm();const c=calc(cur),m=cur.moneda;
+  $('sum').innerHTML=`<div><span>Subtotal</span><span>${esc(money(c.sub,m))}</span></div>`+(c.dsc?`<div><span>Descuento ${esc(num(cur.desc))}%</span><span>−${esc(money(c.dsc,m))}</span></div><div><span>Base gravable</span><span>${esc(money(c.base,m))}</span></div>`:'')+`<div><span>IVA ${esc(num(cur.iva))}%</span><span>${esc(money(c.iva,m))}</span></div>`+(c.ri?`<div><span>Ret. IVA ${esc(num(cur.retIva))}%</span><span>−${esc(money(c.ri,m))}</span></div>`:'')+(c.rr?`<div><span>Ret. ISR ${esc(num(cur.retIsr))}%</span><span>−${esc(money(c.rr,m))}</span></div>`:'')+`<div class="tot"><span>Total</span><span>${esc(money(c.tot,m))}</span></div>`;
+  $('venc').value=cur.fFac?fdate(addDays(cur.fFac,num(cur.credito))):'';
+}
+$('items').oninput=e=>{const r=e.target.closest('tr');if(!r)return;const i=cur.items[r.dataset.n];i[e.target.dataset.k]=e.target.dataset.k==='d'?e.target.value:e.target.value;r.querySelector('[data-imp]').textContent=money(num(i.q)*num(i.p),$('moneda').value);drawSum()};
+$('items').onclick=e=>{if(!e.target.closest('.del'))return;cur.items.splice(+e.target.closest('tr').dataset.n,1);if(!cur.items.length)cur.items.push({d:'',q:1,p:0});drawItems()};
+$('addItem').onclick=()=>{cur.items.push({d:'',q:1,p:0});drawItems();$('items').querySelector('tr:last-child input').focus()};
+for(const k of ['desc','iva','retIva','retIsr','moneda','fFac','credito'])$(k).addEventListener('input',()=>{if(k==='moneda')drawItems();else drawSum()});
+$('estado').onchange=()=>{const e=$('estado').value;if(e==='facturado'&&!$('fFac').value){$('fFac').value=today();drawSum()}if(e==='pagado'&&!$('fPago').value)$('fPago').value=today()};
+
+$('f').onsubmit=async e=>{
+  e.preventDefault();readForm();if(!cur.nombre.trim()){$('nombre').focus();return}
+  if(cur.estado!==cur._estado0){cur.hist=[...(cur.hist||[]),{f:today(),e:cur.estado}]}
+  const p={...cur};delete p._estado0;p.items=p.items.filter(i=>i.d||num(i.p));for(const k of ['desc','iva','retIva','retIsr','credito'])p[k]=num(p[k]);
+  p.upd=Date.now();
+  try{await persist(p);toast('Proyecto guardado');closeP()}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
+};
+$('borrar').onclick=()=>{$('conf').style.display='flex'};
+$('no').onclick=()=>{$('conf').style.display='none'};
+$('sí').onclick=async()=>{try{await remove(cur.id);toast('Proyecto eliminado');closeP()}catch(err){toast('No se pudo eliminar')}};
+
+/* ---------- attachments ---------- */
+const AK={cot:['aCot','application/pdf,image/*,.doc,.docx,.xlsx'],fac:['aFac','application/pdf,image/*'],xml:['aXml','.xml,text/xml'],ocd:['aOc','application/pdf,image/*']};
+const KEY={cot:'aCot',fac:'aFac',xml:'aXml',ocd:'aOc'};
+function syncDocsUI(){
+  for(const b of document.querySelectorAll('[data-up]'))b.hidden=!assets;
+  $('upNote').textContent=assets?'Los archivos quedan guardados con el proyecto (hasta 32 MB). Recuerda pulsar Guardar.':'Adjuntar archivos requiere permiso de editor en esta página.';
+  $('genCot').hidden=false;
+  if(!cur)return;
+  for(const k in KEY){const a=cur[KEY[k]],el=$(AK[k][0]);el.textContent='';
+    if(a){const l=document.createElement('a');l.textContent=a.name;l.target='_blank';l.rel='noopener';
+      if(STANDALONE){l.href='#';l.onclick=async ev=>{ev.preventDefault();const b=await getFile(a.id).catch(()=>null);if(!b){toast('Archivo no encontrado en este navegador');return}const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))await localDl.save({filename:a.name,data:b})}}
+      else l.href='/_blob/'+encodeURIComponent(a.id);
+      el.append(l);
+      const x=document.createElement('button');x.type='button';x.className='ghost';x.textContent='Quitar';x.style.minHeight='36px';x.onclick=()=>{delete cur[KEY[k]];syncDocsUI()};el.append(' ',x)}
+    else el.textContent='Sin archivo'}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b)return;upKind=b.dataset.up;$('file').accept=AK[upKind][1];$('file').value='';$('file').click()});
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f||!assets||!cur)return;
+  const blob=!STANDALONE&&/\.xml$/i.test(f.name)?new Blob([f],{type:'text/plain'}):f;
+  $(AK[upKind][0]).textContent='Subiendo…';
+  try{const r=await assets.upload(blob);cur[KEY[upKind]]={id:r.id,name:f.name};syncDocsUI();toast('Archivo adjuntado')}catch(err){syncDocsUI();toast('No se pudo subir: '+(err?.message||err))}};
+
+/* ---------- quote document ---------- */
+function quoteHTML(p){const c=calc(p),m=p.moneda,M=n=>esc(money(n,m));
+  const rows=(p.items||[]).filter(i=>i.d||num(i.p)).map(i=>`<tr><td>${esc(i.d)}</td><td class=n>${esc(i.q)}</td><td class=n>${M(num(i.p))}</td><td class=n>${M(num(i.q)*num(i.p))}</td></tr>`).join('');
+  const L=(t,v)=>`<tr><td>${t}</td><td class=n>${v}</td></tr>`;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cotización ${esc(p.folio)}</title><style>body{font:14px/1.5 Arial,sans-serif;color:#121212;max-width:800px;margin:40px auto;padding:0 24px}h1{font:600 28px Georgia,serif;margin:0}.bar{border-top:6px solid #e3120b;padding-top:16px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;margin-top:20px}th{text-align:left;border-bottom:2px solid #121212;padding:6px}td{padding:6px;border-bottom:1px solid #ccd}.n{text-align:right;white-space:nowrap}.tot{width:320px;margin-left:auto}.tot tr:last-child td{font-weight:700;font-size:17px;border-top:2px solid #121212}.muted{color:#5b6670}</style></head><body>
+<div class="bar"><div><h1>Power Logic Solutions</h1><div class="muted">Cotización</div></div><div class="n"><b>Folio ${esc(p.folio)}</b><br>Fecha: ${esc(fdate(p.fCot))}<br>Moneda: ${esc(m)}</div></div>
+<p><b>Cliente:</b> ${esc(p.cliente)}<br>${p.contacto?`<b>Contacto:</b> ${esc(p.contacto)}<br>`:''}<b>Proyecto:</b> ${esc(p.nombre)}${p.oc?`<br><b>OC:</b> ${esc(p.oc)}`:''}</p>
+<table><thead><tr><th>Concepto</th><th class=n>Cant.</th><th class=n>P. unitario</th><th class=n>Importe</th></tr></thead><tbody>${rows}</tbody></table>
+<table class="tot">${L('Subtotal',M(c.sub))}${c.dsc?L(`Descuento ${esc(num(p.desc))}%`,'−'+M(c.dsc)):''}${L(`IVA ${esc(num(p.iva))}%`,M(c.iva))}${c.ri?L(`Retención IVA ${esc(num(p.retIva))}%`,'−'+M(c.ri)):''}${c.rr?L(`Retención ISR ${esc(num(p.retIsr))}%`,'−'+M(c.rr)):''}${L('Total',M(c.tot))}</table>
+${p.notas?`<p><b>Condiciones / notas:</b><br>${esc(p.notas).replace(/\n/g,'<br>')}</p>`:''}<p class="muted">Condiciones de pago: ${esc(num(p.credito))} días de crédito. Precios sujetos a cambio sin previo aviso.</p></body></html>`}
+$('genCot').onclick=async()=>{readForm();if(!cur.nombre.trim()){$('nombre').focus();toast('Escribe el nombre del proyecto');return}
+  const html=quoteHTML(cur),name=`Cotizacion-${(cur.folio||'PLS').replace(/[^\w-]+/g,'_')}.html`;
+  if(STANDALONE){await dl.save({filename:name,data:new Blob([html],{type:'text/html'})});toast('Cotización descargada: ábrela, guárdala como PDF y adjúntala');return}
+  if(dl){try{await dl.save({filename:name,data:new Blob([html],{type:'text/html'})});toast('Cotización descargada: ábrela y guárdala como PDF, luego adjúntala')}catch{toast('Descarga cancelada')}}
+  else{try{await navigator.clipboard.writeText(html);toast('HTML de la cotización copiado')}catch{toast('No se pudo generar el documento')}}
+};
+
+/* ---------- backup (standalone) ---------- */
+$('exp').onclick=async()=>{const files={};
+  for(const p of P)for(const k of Object.values(KEY))if(p[k]){const b=await getFile(p[k].id).catch(()=>null);if(b)files[p[k].id]=await toDataURL(b)}
+  await localDl.save({filename:`respaldo-powerlogic-${today()}.json`,data:new Blob([JSON.stringify({v:1,proyectos:P,archivos:files})],{type:'application/json'})});toast('Respaldo exportado')};
+$('imp').onclick=()=>{$('impFile').value='';$('impFile').click()};
+$('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.proyectos))throw 0;
+    for(const[id,u]of Object.entries(d.archivos||{})){const b=await (await fetch(u)).blob();await idbDo('readwrite',st=>st.put(b,id))}
+    for(const p of d.proyectos){if(!p||!p.id)continue;const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p}
+    saveLocal();render();toast(`Respaldo importado: ${d.proyectos.length} proyecto(s)`)}catch{toast('El archivo no es un respaldo válido')}};
+}
+</script>
+</body>
+</html>
