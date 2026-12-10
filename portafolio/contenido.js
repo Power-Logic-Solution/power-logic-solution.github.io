@@ -46,14 +46,12 @@ window.SITIO = {
     { icono: "ciclo", etiqueta: "Transformación", nombre: "Migración y modernización de aplicaciones",
       texto: "Llevamos tus planillas, formularios y sistemas antiguos a soluciones modernas." },
     { icono: "soporte", etiqueta: "Confiabilidad", nombre: "Mantenimiento y soporte técnico",
-      texto: "Acompañamiento, mejoras y soporte para las aplicaciones que desarrollamos." },
-    { icono: "web", etiqueta: "Web", nombre: "Páginas web y tiendas en línea",
-      texto: "Sitios web y e-commerce con WordPress y WooCommerce, con hosting en Hostinger." }
+      texto: "Acompañamiento, mejoras y soporte para las aplicaciones que desarrollamos." }
   ],
 
   proyectos: [
-    { nombre: "Sistema de Gestión de Seguridad Industrial", cliente: "MANACO S.A.",
-      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], foto: "fotos/seguridad-manaco.jpg",
+    { nombre: "Sistema de Gestión de Seguridad Industrial", cliente: "BATA",
+      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], foto: "fotos/seguridad-bata.jpg",
       desafio: ["Información dispersa en múltiples documentos.", "Acceso lento a datos y reportes desactualizados.", "Procesos manuales propensos a errores."],
       solucion: ["Aplicación personalizada que integra toda la información en una sola plataforma.", "Automatización de reportes digitales en tiempo real.", "Acceso inmediato desde cualquier dispositivo."],
       resultados: ["Datos siempre actualizados y accesibles en una sola plataforma.", "Reducción de errores al eliminar procesos manuales.", "Reportes en tiempo real, automáticos y personalizados."] },
@@ -111,8 +109,8 @@ window.SITIO = {
     { nombre: "Acceso desde cualquier lugar", texto: "Gestiona tus procesos desde cualquier lugar y dispositivo." }
   ],
 
-  tecnologias: ["Microsoft 365", "Power Apps", "Power Automate", "Power BI", "SharePoint", "Microsoft Teams", "WordPress", "WooCommerce", "Hostinger"],
+  tecnologias: ["Microsoft 365", "Power Apps", "Power Automate", "Power BI", "SharePoint", "Microsoft Teams"],
   requisito: "Solo necesitas una cuenta de Microsoft 365 (planes desde US$ 6 por usuario al mes).",
 
-  clientes: ["Manaco", "Unilever", "Vallevar"]
+  clientes: ["BATA", "Unilever"]
 };
