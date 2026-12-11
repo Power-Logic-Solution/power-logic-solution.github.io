@@ -136,12 +136,12 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="tools" style="margin-top:0">
     <input id="q" type="search" placeholder="Buscar por proyecto, cliente, OC o factura" aria-label="Buscar">
     <select id="fEst" aria-label="Filtrar por estado"></select>
-    <select id="orden" aria-label="Ordenar"><option value="act">Más recientes</option><option value="fac">Fecha de facturación</option><option value="tot">Mayor total</option></select>
+    <select id="orden" aria-label="Ordenar"><option value="act">Más recientes</option><option value="fac">Fecha de facturación</option><option value="pag">Fecha de pago</option><option value="tot">Mayor total</option></select>
     <button type="button" id="exp" hidden>Exportar respaldo</button>
     <button type="button" id="imp" hidden>Importar respaldo</button>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
   </div>
-  <table class="stack"><thead><tr><th>Proyecto</th><th>Cliente</th><th>Estado</th><th>Cotización</th><th>Facturación</th><th class="n">Monto</th><th>Docs</th></tr></thead><tbody id="rows"></tbody></table>
+  <table class="stack"><thead><tr><th>Proyecto</th><th>Cliente</th><th>Estado</th><th>Cotización</th><th>Facturación</th><th>Pago</th><th class="n">Monto</th><th>Docs</th></tr></thead><tbody id="rows"></tbody></table>
   <div class="empty" id="empty" hidden>Aún no hay proyectos. Pulsa “Nuevo proyecto” para registrar la primera cotización.</div>
 
   <section class="plan" aria-labelledby="pTit">
@@ -206,7 +206,7 @@ label>input,label>select,label>textarea{margin-top:4px}
       <label>Fecha de facturación<input id="fFac" type="date"></label>
       <label>Fecha de pago<input id="fPago" type="date"></label>
       <label>Folio de factura<input id="folioFac"></label>
-      <label>Días de crédito<input id="credito" type="number" min="0" value="30"></label>
+      <label>Días de crédito<input id="credito" type="number" min="0" value="90"></label>
       <label>Vencimiento<input id="venc" readonly tabindex="-1"></label>
     </div></fieldset>
 
@@ -261,6 +261,7 @@ const toBs=(p,v)=>p.moneda==='USD'?v*(num(p.tc)||6.96):v;
 const nf=n=>new Intl.NumberFormat('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return new Date(+y,m-1,+d).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})};
+const pDate=p=>p.fPago||p.fFac||p.fCot||'';
 const addDays=(s,n)=>{if(!s)return '';const[y,m,d]=s.split('-');const t=new Date(+y,m-1,+d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const calc=p=>{if(p.modo==='ret'){const neto=num(p.neto),it=num(p.it),rc=num(p.rc),k=1-(it+rc)/100;const bruto=k>0?neto/k:0;return{modo:'ret',neto,bruto,itv:bruto*it/100,rcv:bruto*rc/100,ret:bruto-neto,tot:bruto,rec:neto}}
   const sub=(p.items||[]).reduce((a,i)=>a+num(i.q)*num(i.p),0);const dsc=sub*num(p.desc)/100;const base=sub-dsc;const iva=base*num(p.iva)/100;const ri=base*num(p.retIva)/100;const rr=base*num(p.retIsr)/100;const tot=base+iva-ri-rr;return{sub,dsc,base,iva,ri,rr,tot,rec:tot}};
@@ -332,7 +333,7 @@ $('lform').addEventListener('submit',async e=>{e.preventDefault();$('lErr').text
 addEventListener('focus',()=>{if(sb&&me)sbLoad().catch(()=>{})});setInterval(()=>{if(sb&&me&&!document.hidden)sbLoad().catch(()=>{})},60000);
 
 function fallback(msg){if(db)return;local=true;const n=$('note');n.style.display='block';n.textContent=msg;loadLocal()}
-(async()=>{
+setTimeout(async()=>{
   if(STANDALONE&&CFG.supabaseUrl&&CFG.supabaseKey){dl=localDl;$('exp').hidden=$('imp').hidden=false;$('lead').textContent='Conectando con la base de datos compartida…';
     try{if(!window.supabase)await loadScript('vendor/supabase.js');sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);
       sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)startShared(ses.user);else if(ev==='SIGNED_OUT')stopShared()},0)});
@@ -350,7 +351,7 @@ function fallback(msg){if(db)return;local=true;const n=$('note');n.style.display
   try{assets=await claude.use('assets')}catch{assets=null}
   try{dl=await claude.use('downloads')}catch{dl=null}
   syncDocsUI();
-})();
+},0);
 
 /* ---------- list ---------- */
 $('fEst').innerHTML='<option value="">Todos los estados</option>'+EST.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('');
@@ -369,13 +370,19 @@ function render(){
   const q=$('q').value.trim().toLowerCase();
   let L=P.filter(p=>(!filt||p.estado===filt)&&(!q||[p.nombre,p.cliente,p.oc,p.folio,p.folioFac].join(' ').toLowerCase().includes(q)));
   const o=$('orden').value;
-  L.sort(o==='tot'?(a,b)=>toBs(b,calc(b).tot)-toBs(a,calc(a).tot):o==='fac'?(a,b)=>(b.fFac||'').localeCompare(a.fFac||''):(a,b)=>(b.upd||0)-(a.upd||0));
+  const fp=p=>p.fPago||(p.fFac?addDays(p.fFac,num(p.credito)):'');
+  L.sort(o==='pag'?(a,b)=>(fp(a)||'9999').localeCompare(fp(b)||'9999'):o==='tot'?(a,b)=>toBs(b,calc(b).tot)-toBs(a,calc(a).tot):o==='fac'?(a,b)=>(b.fFac||'').localeCompare(a.fFac||''):(a,b)=>(b.upd||0)-(a.upd||0));
   $('rows').innerHTML=L.map(p=>{const e=EN[p.estado]||EST[0];const c=calc(p);const venc=p.estado==='facturado'&&p.fFac&&addDays(p.fFac,num(p.credito))<today();
     const docs=[p.aCot&&'Cot.',p.aFac&&'Fact.',p.aXml&&'XML',p.aOc&&'OC'].filter(Boolean).join(' · ');
-    return `<tr tabindex="0" data-id="${esc(p.id)}"><td><b>${esc(p.nombre)}</b><div class="small">${esc([p.folio,p.oc&&('OC '+p.oc)].filter(Boolean).join(' · '))}</div></td><td>${esc(p.cliente)}</td><td><span class="pill"><span class="dot" style="background:${e[2]}"></span>${esc(e[1])}</span>${venc?'<div class="small" style="color:var(--red)">Pago vencido</div>':''}</td><td>${esc(fdate(p.fCot))}</td><td>${esc(fdate(p.fFac))}${p.folioFac?`<div class="small">${esc(p.folioFac)}</div>`:''}</td><td class="n"><b>${esc(money(c.tot,p.moneda))}</b>${c.modo==='ret'?`<div class="small">Recibimos ${esc(money(c.neto,p.moneda))}</div>`:''}</td><td class="small">${esc(docs)}</td></tr>`}).join('');
+    return `<tr tabindex="0" data-id="${esc(p.id)}"><td><b>${esc(p.nombre)}</b><div class="small">${esc([p.folio,p.oc&&('OC '+p.oc)].filter(Boolean).join(' · '))}</div></td><td>${esc(p.cliente)}</td><td><span class="pill"><span class="dot" style="background:${e[2]}"></span>${esc(e[1])}</span>${venc?'<div class="small" style="color:var(--red)">Pago vencido</div>':''}</td><td>${esc(fdate(p.fCot))}</td><td>${esc(fdate(p.fFac))}${p.folioFac?`<div class="small">${esc(p.folioFac)}</div>`:''}</td><td>${pagoCell(p)}</td><td class="n"><b>${esc(money(c.tot,p.moneda))}</b>${c.modo==='ret'?`<div class="small">Recibimos ${esc(money(c.neto,p.moneda))}</div>`:''}</td><td class="small">${esc(docs)}</td></tr>`}).join('');
   renderPlan();
   $('empty').hidden=!!L.length;$('empty').textContent=P.length?'Ningún proyecto coincide con la búsqueda.':'Aún no hay proyectos. Pulsa “Nuevo proyecto” para registrar la primera cotización.';
 }
+function pagoCell(p){if(p.estado==='cancelado')return '';
+  if(p.fPago)return `${esc(fdate(p.fPago))}<div class="small" style="color:var(--g)">Pagado</div>`;
+  if(!p.fFac)return '';const v=addDays(p.fFac,num(p.credito)),d=Math.round((new Date(v+'T00:00')-new Date(today()+'T00:00'))/864e5);
+  const nota=p.estado==='pagado'?'':d<0?`<span style="color:var(--red)">Vencido hace ${-d} día${d===-1?'':'s'}</span>`:d===0?'<span style="color:var(--red)">Vence hoy</span>':`En ${d} día${d===1?'':'s'}`;
+  return `${esc(fdate(v))}<div class="small">${num(p.credito)} días de crédito${nota?' · '+nota:''}</div>`}
 $('q').oninput=render;$('orden').onchange=render;
 $('fEst').onchange=e=>{filt=e.target.value;render()};
 $('legend').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=filt===b.dataset.f?'':b.dataset.f;$('fEst').value=filt;render()};
@@ -383,7 +390,6 @@ $('rows').onclick=e=>{const r=e.target.closest('tr');if(r)openP(P.find(p=>p.id==
 $('rows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('tr');if(r)openP(P.find(p=>p.id===r.dataset.id))}};
 
 /* ---------- planilla ---------- */
-const pDate=p=>p.fPago||p.fFac||p.fCot||'';
 const dmy=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 function planRows(){const m=$('pMes').value;return P.filter(p=>p.modo==='ret'&&p.estado!=='cancelado'&&(!m||pDate(p).startsWith(m))).sort((a,b)=>pDate(a).localeCompare(pDate(b)))}
 function renderPlan(){
@@ -409,9 +415,9 @@ $('pCsv').onclick=async()=>{const d=dl||(STANDALONE?localDl:null);if(!d){toast('
 
 /* ---------- editor ---------- */
 const F=['nombre','cliente','contacto','folio','oc','estado','moneda','tc','neto','it','rc','comp','desc','iva','retIva','retIsr','fCot','fFac','fPago','folioFac','credito','notas'];
-function nextFolio(){const y=new Date().getFullYear();const n=P.filter(p=>(p.folio||'').startsWith('PLS-'+y)).length+1;return `PLS-${y}-${String(n).padStart(3,'0')}`}
+function nextFolio(){const y=new Date().getFullYear();const n=P.reduce((m,p)=>{const r=(p.folio||'').match(new RegExp('^PLS-'+y+'-(\\d+)'));return r?Math.max(m,+r[1]):m},0)+1;return `PLS-${y}-${String(n).padStart(3,'0')}`}
 function openP(p){
-  cur=p?JSON.parse(JSON.stringify(p)):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),estado:'cotizando',modo:'ret',neto:'',it:3,rc:13,comp:'',moneda:'BOB',tc:6.96,desc:0,iva:13,retIva:0,retIsr:0,credito:30,fCot:today(),folio:nextFolio(),items:[{d:'',q:1,p:0}],hist:[]};
+  cur=p?JSON.parse(JSON.stringify(p)):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),estado:'cotizando',modo:'ret',neto:'',it:3,rc:13,comp:'',moneda:'BOB',tc:6.96,desc:0,iva:13,retIva:0,retIsr:0,credito:90,fCot:today(),folio:nextFolio(),items:[{d:'',q:1,p:0}],hist:[]};
   if(!cur.modo)cur.modo='iva';if(cur.it==null)cur.it=3;if(cur.tc==null)cur.tc=6.96;if(!['BOB','USD'].includes(cur.moneda))cur.moneda='BOB';if(cur.rc==null)cur.rc=13;
   cur._estado0=p?p.estado:null;
   for(const k of F)$(k).value=cur[k]??'';
