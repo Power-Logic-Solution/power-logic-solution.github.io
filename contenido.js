@@ -49,6 +49,18 @@ window.SITIO = {
       texto: "Acompañamiento, mejoras y soporte para las aplicaciones que desarrollamos." }
   ],
 
+  // Sistemas web listos para usar (con demo en línea). Deja "precio" vacío "" para no mostrarlo.
+  sistemas: [
+    { nombre: "Sistema para consultorios dentales", para: "Para dentistas independientes",
+      texto: "Agenda, pacientes y cobros del consultorio en un solo lugar, desde la computadora o el celular.",
+      incluye: ["Agenda por día o semana y recordatorios por WhatsApp", "Ficha del paciente con odontograma e historia clínica", "Pagos por tratamiento y planes de cuotas: sabes quién debe y cuánto", "Doctores con horarios, comisiones y su propia agenda", "Recetas, presupuestos y recibos listos para imprimir"],
+      demo: "https://power-logic-solution.github.io/consultorio-dental/", foto: "fotos/demo-dental.jpg", precio: "" },
+    { nombre: "Sistema de mediciones ocupacionales", para: "Para consultores de higiene y seguridad",
+      texto: "Registra las mediciones por empresa y puesto de trabajo, evalúa si cumplen y entrega el informe en PDF.",
+      incluye: ["Empresas, puestos y evaluaciones por puesto", "Iluminación, ruido, vibración y carga de fuego con cálculo automático", "Seguimiento de acciones correctivas y próximas mediciones", "Control de calibración de equipos", "Informe técnico con tu nombre, listo para imprimir o guardar en PDF"],
+      demo: "https://power-logic-solution.github.io/sistema_gestion_mediciones/", foto: "fotos/demo-mediciones.jpg", precio: "" }
+  ],
+
   // Categorías del portafolio (cada proyecto indica la suya con "categoria")
   categorias: [
     { id: "seguridad", nombre: "Seguridad industrial", icono: "escudo",

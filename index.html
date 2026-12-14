@@ -188,6 +188,15 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 .drift{animation:drift 9s ease-in-out infinite alternate}
 @keyframes blink{50%{opacity:.3}}.blink{animation:blink 2s steps(2) infinite}
 @media(prefers-reduced-motion:reduce){.drift,.blink{animation:none}html{scroll-behavior:auto}}
+.sys{display:grid;gap:24px}
+.sy{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;background:var(--pan);border:1px solid var(--rule);border-radius:14px;padding:clamp(16px,2.4vw,28px);transition:border-color .2s}
+.sy:hover{border-color:var(--g)}.sy:nth-child(even) .syshot{order:2}
+.sy .syshot{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--rule);box-shadow:0 18px 40px rgb(0 0 0/.35)}
+.sy .syshot img{display:block;width:100%;height:auto;transition:transform .4s}.sy .syshot:hover img{transform:scale(1.02)}
+.sy h3{font-size:clamp(22px,2.4vw,28px);margin:2px 0 8px}.sy .lede{font-size:16.5px;margin:0 0 14px}
+.sy ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}.sy li{display:flex;gap:10px;color:var(--ink);font-size:15.5px}.sy li svg{width:20px;height:20px;flex:none;color:var(--m);margin-top:2px}
+.sy .price{color:var(--mut);margin:0 0 14px}.sy .acts{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:860px){.sy{grid-template-columns:minmax(0,1fr)}.sy:nth-child(even) .syshot{order:0}}
 @media(max-width:1020px){.grid,.bens{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1100px){.viewer{grid-template-columns:minmax(0,1fr)}.plist{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;align-items:center}.plist h5{flex:none;margin:0 0 0 6px;padding:0 4px}.plist h5:first-child{margin-left:0}.plist button{flex:none;width:240px;scroll-snap-align:start;border-color:var(--rule)}}
 @media(max-width:700px){.cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 12px;padding:2px 20px 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}.cats button{flex:none;min-height:44px;font-size:14px}}
@@ -225,7 +234,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <nav class="top" id="nav"><div class="wrap">
   <a class="logo" href="#inicio" aria-label="Power Logic Solutions, inicio"><svg viewBox="95 10 1580 495" aria-hidden="true"><use href="#mark"/></svg><span class="wm">Power Logic<small>Solutions</small></span></a>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="links" aria-label="Abrir menú">☰</button>
-  <div class="links" id="links"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="#comparativa">Antes y después</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></div>
+  <div class="links" id="links"><a href="#servicios">Servicios</a><a href="#sistemas">Sistemas</a><a href="#proyectos">Proyectos</a><a href="#comparativa">Antes y después</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></div>
   <a class="btn pri" href="#contacto">Solicitar cotización</a>
 </div></nav>
 
@@ -311,6 +320,11 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
   <div class="grid" id="svcs"></div>
 </div></section>
 
+<section class="band" id="sistemas" style="padding-top:0"><div class="wrap">
+  <div class="head"><div><p class="kick">Listos para usar</p><h2>Sistemas web</h2></div><p class="lede">Sistemas terminados que instalamos con el nombre de tu negocio en pocos días. Pruébalos ahora con datos de ejemplo, sin registrarte.</p></div>
+  <div class="sys" id="sys"></div>
+</div></section>
+
 <section class="band work" id="proyectos"><div class="wrap">
   <div class="head"><div><p class="kick">Portafolio</p><h2>Soluciones implementadas</h2></div><p class="lede">Aplicaciones reales funcionando hoy en empresas, con el desafío que resolvieron.</p></div>
   <div class="cats" id="cats" role="group" aria-label="Categorías de proyectos"></div>
@@ -358,7 +372,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 
 <footer><div class="wrap">
   <a class="logo" href="#inicio"><svg viewBox="95 10 1580 495" aria-hidden="true"><use href="#mark"/></svg><span class="wm">Power Logic<small>Solutions</small></span></a>
-  <nav aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#proyectos">Proyectos</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
+  <nav aria-label="Pie de página"><a href="#servicios">Servicios</a><a href="#sistemas">Sistemas</a><a href="#proyectos">Proyectos</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
   <div><div id="fcontact"></div><div class="social" id="social"></div></div>
   <p class="copy" id="copy"></p>
 </div></footer>
@@ -387,6 +401,13 @@ const svcs=S.servicios||[];
 $('svcs').innerHTML=svcs.map(s=>`<article class="svc"><span class="ic">${ic(s.icono)}</span><span class="tag">${esc(s.etiqueta)}</span><h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p><a href="#contacto" data-svc="${esc(s.nombre)}">Quiero esto →</a></article>`).join('');
 $('fSvc').innerHTML='<option value="">Elige una opción</option>'+svcs.map(s=>`<option>${esc(s.nombre)}</option>`).join('')+'<option>Otro / no estoy seguro</option>';
 $('svcs').addEventListener('click',e=>{const a=e.target.closest('[data-svc]');if(a)$('fSvc').value=a.dataset.svc});
+
+/* sistemas listos con demo */
+const SY=S.sistemas||[];
+if(!SY.length)$('sistemas').hidden=true;
+$('sys').innerHTML=SY.map(s=>`<article class="sy"><a class="syshot" href="${esc(s.demo)}" target="_blank" rel="noopener" aria-label="Abrir la demo de ${esc(s.nombre)}"><img src="${esc(s.foto)}" alt="Pantalla del ${esc(s.nombre)}" loading="lazy" width="1440" height="900"></a><div><p class="kick" style="margin:0">${esc(s.para)}</p><h3>${esc(s.nombre)}</h3><p class="lede">${esc(s.texto)}</p><ul>${(s.incluye||[]).map(x=>`<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul>${s.precio?`<p class="price">${esc(s.precio)}</p>`:''}<div class="acts"><a class="btn pri" href="${esc(s.demo)}" target="_blank" rel="noopener">Ver demo en vivo</a>${waNum?`<a class="btn sec" href="${esc(waLink('Hola Power Logic Solutions, me interesa el '+s.nombre+'.'))}" target="_blank" rel="noopener">${ic('wa')}Lo quiero</a>`:`<a class="btn sec" href="#contacto" data-svc="${esc(s.nombre)}">Lo quiero</a>`}</div></div></article>`).join('');
+$('fSvc').innerHTML='<option value="">Elige una opción</option>'+[...svcs.map(s=>s.nombre),...SY.map(s=>s.nombre)].map(n=>`<option>${esc(n)}</option>`).join('')+'<option>Otro / no estoy seguro</option>';
+$('sys').addEventListener('click',e=>{const a=e.target.closest('[data-svc]');if(a)$('fSvc').value=a.dataset.svc});
 
 /* projects: categories + carousel */
 const P=S.proyectos||[],C=(S.categorias||[]).filter(c=>P.some(p=>p.categoria===c.id));let cat='',cur=0;
