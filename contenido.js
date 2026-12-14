@@ -1,7 +1,7 @@
 // ============================================================
 //  CONTENIDO DEL PORTAFOLIO — Power Logic Solutions
 //  Edita los textos aquí; el diseño se actualiza solo.
-//  Fotos: súbelas a "fotos/" y pon  foto: "fotos/nombre.jpg"
+//  Proyectos: cada uno lleva un "icono" (escudo, documento, salida, permiso, montacargas, camion, cubos, caja, grafico, flujo, movil, red...)
 // ============================================================
 window.SITIO = {
   empresa: "Power Logic Solutions",
@@ -82,37 +82,37 @@ window.SITIO = {
 
   proyectos: [
     { categoria: "seguridad", nombre: "Sistema de Gestión de Seguridad Industrial", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], foto: "fotos/seguridad.jpg",
+      tecnologias: ["Power Apps", "Power Automate", "OneDrive"], icono: "escudo",
       desafio: ["Información dispersa en múltiples documentos.", "Acceso lento a datos y reportes desactualizados.", "Procesos manuales propensos a errores."],
       solucion: ["Aplicación personalizada que integra toda la información en una sola plataforma.", "Automatización de reportes digitales en tiempo real.", "Acceso inmediato desde cualquier dispositivo."],
       resultados: ["Datos siempre actualizados y accesibles en una sola plataforma.", "Reducción de errores al eliminar procesos manuales.", "Reportes en tiempo real, automáticos y personalizados."] },
     { categoria: "seguridad", nombre: "Visualizador de Hojas de Seguridad", cliente: "",
-      tecnologias: ["Power Apps"], foto: "fotos/hojas-seguridad.jpg",
+      tecnologias: ["Power Apps"], icono: "documento",
       desafio: ["Hojas en formato físico para la operación.", "Dificultad para buscar.", "Gran cantidad de hojas de seguridad.", "Desactualización por impresión de hojas."],
       solucion: ["Aplicación para visualizar las hojas de seguridad.", "Administradores con facilidad de edición."],
       resultados: ["Aplicación al alcance de cualquier operador y en variedad de dispositivos.", "Cambios en las hojas de seguridad de manera sencilla."] },
     { categoria: "seguridad", nombre: "Lista de Evacuación", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate"], foto: "fotos/evacuacion.jpg",
+      tecnologias: ["Power Apps", "Power Automate"], icono: "salida",
       desafio: ["Listas de personal en constante cambio.", "Llamado de listas manual en los puntos de encuentro.", "Cruce de listas manuales entre brigadistas.", "Sin ubicación exacta de las personas en una evacuación."],
       solucion: ["Aplicación de llamado de lista en tiempo real del personal evacuado.", "Generación automática de la lista final en todos los puntos."],
       resultados: ["Aplicación para brigadistas.", "Lista de personal evacuado por punto de encuentro.", "Búsqueda de personal en los diferentes puntos.", "Opción de agregar personal a la lista predeterminada."] },
     { categoria: "seguridad", nombre: "Permisos de Trabajo", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate", "Microsoft Teams"], foto: "fotos/permisos.jpg",
+      tecnologias: ["Power Apps", "Power Automate", "Microsoft Teams"], icono: "permiso",
       desafio: ["Permisos de trabajo manuales.", "Difícil gestión y almacenamiento de permisos finalizados."],
       solucion: ["Formularios de apertura y cierre de permisos en la aplicación.", "Permisos digitales y respaldos almacenados digitalmente.", "Recordatorios de supervisión."],
       resultados: ["Aplicación para la gestión de permisos.", "Recordatorios mediante Teams para la supervisión.", "Fácil almacenamiento y acceso a permisos finalizados."] },
     { categoria: "logistica", nombre: "Estándar MHE", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate", "Power BI"], foto: "fotos/mhe.jpg",
+      tecnologias: ["Power Apps", "Power Automate", "Power BI"], icono: "montacargas",
       desafio: ["Cumplimiento de puntos específicos del estándar MHE.", "Registros manuales.", "Personal operativo no familiarizado.", "Falta de control operativo.", "Mantenimiento no eficiente."],
       solucion: ["Aplicación integral con los módulos solicitados por el estándar.", "Notificación de llenado de registros.", "Aviso de horas para mantenimiento preventivo.", "Documentos con acceso sencillo.", "Dashboard de control."],
       resultados: ["Eliminación de registros manuales.", "Control en tiempo real de equipos.", "Control de equipos autorizados para el personal.", "Acceso rápido a reportes y documentos."] },
     { categoria: "logistica", nombre: "Salidas de almacén 3D", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate"], foto: "fotos/salidas.jpg",
+      tecnologias: ["Power Apps", "Power Automate"], icono: "camion",
       desafio: ["Registros manuales.", "Personal operativo no familiarizado.", "Errores humanos de transcripción."],
       solucion: ["Escaneo de códigos de barras de productos.", "Registro digital de salidas.", "Generación automática de hojas de despacho."],
       resultados: ["Eliminación de registros físicos.", "Reducción de errores humanos.", "Trazabilidad de despachos de almacén.", "Hojas de despacho listas para imprimir."] },
     { categoria: "logistica", nombre: "WMS 3D", cliente: "",
-      tecnologias: ["Power Apps", "Power Automate"], foto: "fotos/wms.jpg",
+      tecnologias: ["Power Apps", "Power Automate"], icono: "cubos",
       desafio: ["Racks sin codificación.", "Diferencias en inventarios."],
       solucion: ["Aplicación de ingreso y salida de productos en los racks.", "Escaneo de productos y posiciones.", "Visualización del stock actual.", "Aplicación específica para calidad y supervisores.", "Flujos de liberación y bloqueo de productos en cuarentena."],
       resultados: ["Aplicación al alcance de operadores y supervisores en cualquier dispositivo.", "Codificación de las posiciones de racks del almacén.", "Acceso al stock de manera sencilla y rápida.", "Movimientos registrados en la aplicación."] }
