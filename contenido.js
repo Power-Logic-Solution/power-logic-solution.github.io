@@ -49,16 +49,27 @@ window.SITIO = {
       texto: "Acompañamiento, mejoras y soporte para las aplicaciones que desarrollamos." }
   ],
 
-  // Sistemas web listos para usar (con demo en línea). Deja "precio" vacío "" para no mostrarlo.
+  // Sistemas web listos para usar. La demo no se muestra en la página: se envía personalmente.
+  // Cada sistema y cada punto de "incluye" lleva un ícono. Deja "precio" vacío "" para no mostrarlo.
   sistemas: [
-    { nombre: "Sistema para consultorios dentales", para: "Para dentistas independientes",
+    { icono: "diente", nombre: "Sistema para consultorios dentales", para: "Para dentistas independientes",
       texto: "Agenda, pacientes y cobros del consultorio en un solo lugar, desde la computadora o el celular.",
-      incluye: ["Agenda por día o semana y recordatorios por WhatsApp", "Ficha del paciente con odontograma e historia clínica", "Pagos por tratamiento y planes de cuotas: sabes quién debe y cuánto", "Doctores con horarios, comisiones y su propia agenda", "Recetas, presupuestos y recibos listos para imprimir"],
-      demo: "https://power-logic-solution.github.io/consultorio-dental/", foto: "fotos/demo-dental.jpg", precio: "" },
-    { nombre: "Sistema de mediciones ocupacionales", para: "Para consultores de higiene y seguridad",
+      incluye: [
+        { icono: "calendario", texto: "Agenda por día o semana y recordatorios por WhatsApp" },
+        { icono: "ficha", texto: "Ficha del paciente con odontograma e historia clínica" },
+        { icono: "dinero", texto: "Pagos por tratamiento y planes de cuotas: sabes quién debe y cuánto" },
+        { icono: "equipo", texto: "Doctores con horarios, comisiones y su propia agenda" },
+        { icono: "documento", texto: "Recetas, presupuestos y recibos listos para imprimir" } ],
+      precio: "" },
+    { icono: "medidor", nombre: "Sistema de mediciones ocupacionales", para: "Para consultores de higiene y seguridad",
       texto: "Registra las mediciones por empresa y puesto de trabajo, evalúa si cumplen y entrega el informe en PDF.",
-      incluye: ["Empresas, puestos y evaluaciones por puesto", "Iluminación, ruido, vibración y carga de fuego con cálculo automático", "Seguimiento de acciones correctivas y próximas mediciones", "Control de calibración de equipos", "Informe técnico con tu nombre, listo para imprimir o guardar en PDF"],
-      demo: "https://power-logic-solution.github.io/sistema_gestion_mediciones/", foto: "fotos/demo-mediciones.jpg", precio: "" }
+      incluye: [
+        { icono: "edificio", texto: "Empresas, puestos y evaluaciones por puesto" },
+        { icono: "grafico", texto: "Iluminación, ruido, vibración y carga de fuego con cálculo automático" },
+        { icono: "reloj", texto: "Seguimiento de acciones correctivas y próximas mediciones" },
+        { icono: "escudo", texto: "Control de calibración de equipos" },
+        { icono: "documento", texto: "Informe técnico con tu nombre, listo para imprimir o guardar en PDF" } ],
+      precio: "" }
   ],
 
   // Categorías del portafolio (cada proyecto indica la suya con "categoria")
