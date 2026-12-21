@@ -11,6 +11,7 @@
 <style>
 :root{--bg:#f7f3ee;--pap:#fffdfa;--ink:#2b2622;--mut:#857a70;--line:#e6ddd2;--acc:#8a7560;--acc2:#6f5d4b;--ok:#5d7a5f;--bad:#a85a4a;--serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,system-ui,sans-serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -74,6 +75,9 @@ label.f .in{text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px
 .ft .tb{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:5px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
 .ft button{border:0;background:rgba(255,255,255,.92);border-radius:99px;font-size:11px;padding:3px 8px;cursor:pointer}
 .ft .pm{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;font-size:10px;letter-spacing:.1em;padding:2px 7px;border-radius:99px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.fmsg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f3ebe1;font-size:13.5px;color:var(--ink)}
+.fmsg.err{background:#f7e3de;color:#8a3d2e}
 .add{aspect-ratio:3/4;border:1.5px dashed #cdbfae;border-radius:10px;display:grid;place-items:center;text-align:center;cursor:pointer;color:var(--mut);font-size:13px;padding:8px}
 .add b{display:block;font:400 34px/1 var(--serif);color:var(--acc)}
 .hint{font-size:12px;color:var(--mut);margin:8px 0 0}
@@ -182,7 +186,8 @@ label.f .in{text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px
     <div>
       <div class="fotos" id="fotos"></div>
       <p class="hint">La primera foto (marcada <b>Principal</b>) es la que sale en el catálogo. Fotos verticales se ven mejor.</p>
-      <input type="file" id="fIn" accept="image/*" multiple hidden>
+      <input type="file" id="fIn" accept="image/*" multiple class="vh">
+      <p class="fmsg" id="fMsg" hidden></p>
     </div>
     <div class="fs">
       <label class="f">Nombre<input class="in" id="eNom" required placeholder="Ej.: Vestido lino Arena"></label>
@@ -204,7 +209,7 @@ label.f .in{text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
+const toast=m=>{const t=$('toast');const host=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==host)host.appendChild(t);t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
 const TALLAS=['XS','S','M','L','XL','XXL','Única'];
 const DEF={marca:'Mellow',frase:'',wa:'',ig:'',ciu:'',mon:'Bs',nota:'Precios sujetos a disponibilidad.',cats:'Vestidos, Blusas, Poleras, Pantalones, Faldas, Abrigos, Conjuntos, Accesorios'};
 let A=Object.assign({},DEF,JSON.parse(localStorage.getItem('mellow-ajustes')||'{}'));
@@ -229,8 +234,11 @@ function dropThumb(id){const u=THUMB.get(id);if(u)URL.revokeObjectURL(u);THUMB.d
 
 /* ---------- imágenes ---------- */
 function loadImg(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('img'))};i.src=u})}
-function resize(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
-async function guardarFoto(file){const img=await loadImg(file);const id='f'+uid();const blob=await resize(img,1600,.86),thumb=await resize(img,480,.8);await dbPut('fotos',{id,blob,thumb});return id}
+function resize(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img.src,0,0,c.width,c.height);return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('blob')),'image/jpeg',q))}
+async function decodeImg(file){
+ if(window.createImageBitmap){try{const b=await createImageBitmap(file,{imageOrientation:'from-image'});return {naturalWidth:b.width,naturalHeight:b.height,src:b}}catch(e){}}
+ const i=await loadImg(file);return {naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,src:i}}
+async function guardarFoto(file){const img=await decodeImg(file);const id='f'+uid();const blob=await resize(img,1600,.86),thumb=await resize(img,480,.8);await dbPut('fotos',{id,blob,thumb});return id}
 const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 const fromData=async d=>(await fetch(d)).blob();
 
@@ -272,20 +280,27 @@ function editar(id){
  $('ePre').value=it?.precio??'';$('eAnt').value=it?.antes||'';$('eCol').value=it?.colores||'';$('eMat').value=it?.material||'';$('eDes').value=it?.desc||'';
  $('eAgo').checked=!!it?.agotada;$('eDst').checked=!!it?.destacada;
  $('eDel').hidden=!it;$('eFicha').hidden=!it;
- renderTallas();renderFotos();
+ renderTallas();renderFotos();fMsg('');
  $('dlg').showModal();setTimeout(()=>{if(!it)$('eNom').focus()},50);
 }
 window.editar=editar;
 function renderTallas(){const all=[...TALLAS,...[...ED.tallas].filter(t=>!TALLAS.includes(t))];$('eTal').innerHTML=all.map(t=>`<button type="button" class="chip${ED.tallas.has(t)?' on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')+`<button type="button" class="chip" data-t="+">+ Otra</button>`}
 $('eTal').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;let t=b.dataset.t;if(t==='+'){t=(prompt('Talla (ej.: 38, 40, Talla 10)')||'').trim();if(!t)return;ED.tallas.add(t)}else ED.tallas.has(t)?ED.tallas.delete(t):ED.tallas.add(t);renderTallas()});
-async function renderFotos(){const urls=await Promise.all(ED.fotos.map(thumbURL));$('fotos').innerHTML=ED.fotos.map((f,k)=>`<div class="ft${k?'':' main'}"><img src="${urls[k]}" alt="">${k?'':'<span class="pm">PRINCIPAL</span>'}<div class="tb">${k?`<button type="button" data-m="${k}">Principal</button>`:'<span></span>'}<button type="button" data-q="${k}">Quitar</button></div></div>`).join('')+(ED.fotos.length<8?`<div class="add" id="addF"><div><b>+</b>Agregar fotos</div></div>`:'')}
+async function renderFotos(){const urls=await Promise.all(ED.fotos.map(thumbURL));$('fotos').innerHTML=ED.fotos.map((f,k)=>`<div class="ft${k?'':' main'}"><img src="${urls[k]}" alt="">${k?'':'<span class="pm">PRINCIPAL</span>'}<div class="tb">${k?`<button type="button" data-m="${k}">Principal</button>`:'<span></span>'}<button type="button" data-q="${k}" aria-label="Quitar foto" title="Quitar">✕</button></div></div>`).join('')+(ED.fotos.length<8?`<label class="add" for="fIn" id="addF"><div><b>+</b>Agregar fotos</div></label>`:'')}
 $('fotos').addEventListener('click',async e=>{
- if(e.target.closest('#addF'))return $('fIn').click();
+ if(e.target.closest('#addF'))return;
  const m=e.target.closest('[data-m]'),q=e.target.closest('[data-q]');
  if(m){const k=+m.dataset.m;const [f]=ED.fotos.splice(k,1);ED.fotos.unshift(f);renderFotos()}
  if(q){const k=+q.dataset.q;const [f]=ED.fotos.splice(k,1);if(ED.nuevas.has(f)){ED.nuevas.delete(f);await dbDel('fotos',f);dropThumb(f)}else ED.quitadas.add(f);renderFotos()}
 });
-$('fIn').onchange=async e=>{const fs=[...e.target.files].slice(0,8-ED.fotos.length);e.target.value='';if(!fs.length)return;toast('Procesando fotos…');let mal=0;for(const f of fs){try{const id=await guardarFoto(f);ED.fotos.push(id);ED.nuevas.add(id)}catch{mal++}}renderFotos();toast(mal?`${mal} foto(s) no se pudieron leer. Prueba con JPG o PNG.`:'Fotos agregadas')};
+const fMsg=(t,err)=>{const m=$('fMsg');m.hidden=!t;m.textContent=t||'';m.classList.toggle('err',!!err)};
+$('fIn').addEventListener('change',async e=>{const all=[...e.target.files];e.target.value='';if(!all.length||!ED)return;
+ const fs=all.slice(0,8-ED.fotos.length);fMsg(`Cargando ${fs.length} foto${fs.length>1?'s':''}…`);
+ let mal=[],heic=false;for(const f of fs){try{const id=await guardarFoto(f);ED.fotos.push(id);ED.nuevas.add(id);await renderFotos()}catch(err){mal.push(f.name||'foto');if(/hei[cf]/i.test(f.type+' '+f.name))heic=true}}
+ await renderFotos();
+ if(mal.length)fMsg(heic?'Algunas fotos están en formato HEIC y este navegador no puede abrirlas. En la cámara del celular elige formato JPG ("Más compatible"), o comparte la foto como captura de pantalla y vuelve a intentar.':`No se pudo abrir: ${mal.join(', ')}. Prueba con otra foto (JPG o PNG).`,true);
+ else fMsg(all.length>fs.length?`Se cargaron ${fs.length}. El máximo es 8 fotos por prenda.`:'');
+});
 async function cerrar(guardado){if(!guardado&&ED){for(const f of ED.nuevas){await dbDel('fotos',f);dropThumb(f)}}ED=null;$('dlg').close()}
 $('dX').onclick=$('eCan').onclick=()=>cerrar(false);
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();cerrar(false)});
