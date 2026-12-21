@@ -119,6 +119,11 @@ label>input,label>select,label>textarea{margin-top:4px}
 .lk:hover{border-color:var(--g);background:var(--pan)}
 .lk b{font-size:18px}.lk span{color:var(--mut);font-size:14.5px}.lk small{color:var(--sl);font-size:13px;margin-top:6px;word-break:break-all}
 .lk.cli{border-top-color:#c0392b}
+.cfigs{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}.cfigs div{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:12px 18px;min-width:160px}.cfigs b{display:block;font-size:28px;line-height:1.1}.cfigs span{color:var(--mut);font-size:14px}
+.cver{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}.cver input{max-width:240px;text-transform:uppercase}
+.cmsg{font-size:14px}.cmsg.ok{color:var(--g)}.cmsg.bad{color:var(--red)}.ccode{font-family:Consolas,'Courier New',monospace;font-weight:700;letter-spacing:.5px}
+#cupones tbody tr[data-id]{cursor:pointer}
+.cnote{background:var(--pan);padding:10px 14px;font-size:14px;margin:0 0 18px}.cnote[hidden]{display:none}
 .lgrp{margin:30px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
 @media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0;padding-left:0}.calc,.g3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--rule)}}
@@ -130,7 +135,7 @@ label>input,label>select,label>textarea{margin-top:4px}
     <svg viewBox="95 10 1580 495" aria-hidden="true"><path fill="#0b846b" d="M622 18C640 80 690 105 740 107L860 108C910 110 935 125 936 155L132 155A31 31 0 0 0 132 218L1155 218A36 36 0 0 1 1155 290L346 290A30 30 0 0 0 346 351L943 351C930 390 905 402 880 405L720 412C680 415 645 440 615 498L1100 500C1170 500 1225 478 1272 437C1282 430 1290 427 1300 427L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91L1315 91C1300 91 1290 88 1285 82C1235 35 1180 16 1100 16Z"/><path fill="#0a7360" d="M1602 91L1397 428L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91Z"/></svg>
     <div class="wm">POWER LOGIC<small>SOLUTIONS</small></div>
   </div>
-  <nav class="tabs" aria-label="Secciones"><a href="#" data-tab="cot">Cotizaciones</a><a href="#sistemas" data-tab="sis">Mis páginas</a></nav>
+  <nav class="tabs" aria-label="Secciones"><a href="#" data-tab="cot">Cotizaciones</a><a href="#cupones" data-tab="cup">Cupones</a><a href="#sistemas" data-tab="sis">Mis páginas</a></nav>
   <div id="cotHead">
   <div class="top">
     <div><h1>Seguimiento de órdenes y cotizaciones</h1>
@@ -143,6 +148,7 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="figs" id="figs"></div>
   <div class="pipe"><div class="ribbon" id="ribbon" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
   </div>
+  <div id="cupHead" hidden><h1>Cupones de descuento</h1><p class="sub">Cupones de Navidad: 10% en un producto, válidos hasta el 31 de diciembre de 2027. El estado se actualiza solo según las cotizaciones donde se usan.</p></div>
   <div id="sisHead" hidden><h1>Mis páginas</h1><p class="sub">Accesos directos a todos los sistemas y páginas de Power Logic Solutions. Se abren en una pestaña nueva.</p></div>
 </div></header>
 <section class="band" id="sistemas" hidden><div class="wrap">
@@ -162,6 +168,14 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="links">
     <a class="lk cli" href="https://power-logic-solution.github.io/consultorio-lafuente/" target="_blank" rel="noopener"><b>Consultorio dental La Fuente</b><span>Sistema en uso por el cliente (con inicio de sesión).</span><small>/consultorio-lafuente/</small></a>
   </div>
+</div></section>
+<section class="band" id="cupones" hidden><div class="wrap">
+  <div class="cfigs" id="cFigs"></div>
+  <details class="cnote" id="cCarga" hidden><summary style="cursor:pointer"><b>Faltan <span id="cFalta"></span> códigos por mostrar.</b> Pégalos una sola vez y se guardan con tus proyectos (solo los ve quien inicia sesión).</summary>
+    <form id="cCargaF" style="margin-top:10px"><textarea id="cCargaT" rows="4" style="width:100%" placeholder="Pega aquí los códigos, por ejemplo desde tu lista de control"></textarea><button type="submit" id="cCargaB" style="margin-top:8px">Guardar códigos</button></form></details>
+  <form class="cver" id="cVer"><input id="cVerQ" placeholder="NAV27-XXXX-XX" aria-label="Código a verificar" autocomplete="off"><button type="submit">Verificar código</button><span class="cmsg" id="cVerM"></span></form>
+  <table class="stack"><thead><tr><th>N°</th><th>Código</th><th>Estado</th><th>Cotización</th><th>Cliente</th><th>Fecha</th></tr></thead><tbody id="cRows"></tbody></table>
+  <p class="small" style="margin-top:12px">Para usar un cupón: abre la cotización, escribe el código en “Cupón de descuento” y elige si se usará o si ya se usó. Al marcar el proyecto como Pagado, el cupón pasa a Usado. Los códigos se guardan junto a tus proyectos: solo los ve quien inicia sesión.</p>
 </div></section>
 <main class="band"><div class="wrap">
   <div class="note" id="note"></div>
@@ -232,6 +246,11 @@ label>input,label>select,label>textarea{margin-top:4px}
       </div>
       <div class="sum" id="sum" aria-live="polite" style="margin-top:14px"></div>
     </fieldset>
+
+    <fieldset><legend>Cupón de descuento</legend><div class="g">
+      <label>Código del cupón<input id="cupCod" placeholder="NAV27-XXXX-XX" style="text-transform:uppercase" autocomplete="off"></label>
+      <label>Estado del cupón<select id="cupEst"><option value="reservado">Se usará en esta cotización</option><option value="usado">Usado</option></select></label>
+    </div><p class="small" id="cupMsg">Opcional. Si el cliente tiene un cupón, escribe aquí su código.</p><button type="button" id="cupApl" hidden>Aplicar 10% de descuento</button></fieldset>
 
     <fieldset><legend>Fechas</legend><div class="g g3">
       <label>Fecha de cotización<input id="fCot" type="date"></label>
@@ -304,7 +323,7 @@ let P=[],db=null,assets=null,dl=null,local=false,cur=null,filt='',upKind='';
 const STANDALONE=typeof window.claude==='undefined';
 const CFG=window.PLS_CONFIG||{};let sb=null;
 const loadScript=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('no se pudo cargar '+src));document.head.append(t)});
-async function sbLoad(){const{data,error}=await sb.from('proyectos').select('data');if(error)throw error;P=data.map(r=>r.data).filter(Boolean);render()}
+async function sbLoad(){const{data,error}=await sb.from('proyectos').select('data');if(error)throw error;P=cupSplit(data.map(r=>r.data).filter(Boolean));render()}
 const sbAssets={upload:async(b,name='archivo')=>{const ext=(name.match(/\.[A-Za-z0-9]{1,6}$/)||[''])[0].toLowerCase();const path=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+ext;const{error}=await sb.storage.from('archivos').upload(path,b,{contentType:b.type||'application/octet-stream'});if(error)throw error;return{id:path}}};
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('pls-archivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbDo=async(mode,fn)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f',mode);const rq=fn(t.objectStore('f'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)})};
@@ -315,7 +334,7 @@ const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=
 
 /* ---------- storage ---------- */
 const LS='pls-proyectos-v1';
-function loadLocal(){try{P=JSON.parse(localStorage.getItem(LS)||'[]')}catch{P=[]}render()}
+function loadLocal(){try{P=JSON.parse(localStorage.getItem(LS)||'[]')}catch{P=[]}try{CUPC=JSON.parse(localStorage.getItem('pls-cupones')||'{}')}catch{}render()}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P))}catch{}}
 async function persist(p){
   if(sb){p.por=me?.email||'';const{error}=await sb.from('proyectos').upsert({id:p.id,data:p,updated_at:new Date().toISOString()});if(error)throw error;const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;render();return}
@@ -378,7 +397,7 @@ setTimeout(async()=>{
   try{
     db=await claude.use('db');
     if(!db){clearTimeout(timer);fallback('Inicia sesión en Claude para guardar en la base compartida; por ahora los cambios se guardan sólo en este navegador.');return}
-    db.collection('proyectos').onSnapshot(s=>{clearTimeout(timer);if(local){local=false;$('note').style.display='none'}P=s.docs.map(d=>({...d.data()}));render()},e=>{clearTimeout(timer);db=null;fallback('Error al leer la base compartida ('+(e?.message||e)+'). Modo local activo.')});
+    db.collection('proyectos').onSnapshot(s=>{clearTimeout(timer);if(local){local=false;$('note').style.display='none'}P=cupSplit(s.docs.map(d=>({...d.data()})));render()},e=>{clearTimeout(timer);db=null;fallback('Error al leer la base compartida ('+(e?.message||e)+'). Modo local activo.')});
   }catch(e){clearTimeout(timer);db=null;fallback('Base compartida no disponible. Modo local activo.')}
   try{assets=await claude.use('assets')}catch{assets=null}
   try{dl=await claude.use('downloads')}catch{dl=null}
@@ -407,7 +426,7 @@ function render(){
   $('rows').innerHTML=L.map(p=>{const e=EN[p.estado]||EST[0];const c=calc(p);const venc=p.estado==='facturado'&&p.fFac&&addDays(p.fFac,num(p.credito))<today();
     const docs=[p.aCot&&'Cot.',p.aFac&&'Fact.',p.aXml&&'XML',p.aOc&&'OC'].filter(Boolean).join(' · ');
     return `<tr tabindex="0" data-id="${esc(p.id)}"><td><b>${esc(p.nombre)}</b><div class="small">${esc([p.folio,p.oc&&('OC '+p.oc)].filter(Boolean).join(' · '))}</div></td><td>${esc(p.cliente)}</td><td><span class="pill"><span class="dot" style="background:${e[2]}"></span>${esc(e[1])}</span>${venc?'<div class="small" style="color:var(--red)">Pago vencido</div>':''}</td><td>${esc(fdate(p.fCot))}</td><td>${esc(fdate(p.fFac))}${p.folioFac?`<div class="small">${esc(p.folioFac)}</div>`:''}</td><td>${pagoCell(p)}</td><td class="n"><b>${esc(money(c.tot,p.moneda))}</b>${c.modo==='ret'?`<div class="small">Recibimos ${esc(money(c.neto,p.moneda))}</div>`:''}</td><td class="small">${esc(docs)}</td></tr>`}).join('');
-  renderPlan();
+  renderPlan();renderCup();
   $('empty').hidden=!!L.length;$('empty').textContent=P.length?'Ningún proyecto coincide con la búsqueda.':'Aún no hay proyectos. Pulsa “Nuevo proyecto” para registrar la primera cotización.';
 }
 function pagoCell(p){if(p.estado==='cancelado')return '';
@@ -453,6 +472,7 @@ function openP(p){
   if(!cur.modo)cur.modo='iva';if(cur.it==null)cur.it=3;if(cur.tc==null)cur.tc=6.96;if(!['BOB','USD'].includes(cur.moneda))cur.moneda='BOB';if(cur.rc==null)cur.rc=13;
   cur._estado0=p?p.estado:null;
   for(const k of F)$(k).value=cur[k]??'';
+  $('cupCod').value=cur.cupon?.codigo||'';$('cupEst').value=cur.cupon?.estado||'reservado';cupCheck();
   $('dTit').textContent=p?p.nombre:'Nuevo proyecto';
   $('borrar').hidden=!p;$('conf').style.display='none';
   $('tcL').hidden=cur.moneda!=='USD';setModo(cur.modo);drawItems();syncBruto();syncDocsUI();
@@ -489,13 +509,53 @@ $('estado').onchange=()=>{const e=$('estado').value;if(e==='facturado'&&!$('fFac
 $('f').onsubmit=async e=>{
   e.preventDefault();readForm();if(!cur.nombre.trim()){$('nombre').focus();return}
   if(cur.estado!==cur._estado0){cur.hist=[...(cur.hist||[]),{f:today(),e:cur.estado,u:me?.email||''}]}
-  const p={...cur};delete p._estado0;p.items=p.items.filter(i=>i.d||num(i.p));for(const k of ['desc','iva','retIva','retIsr','credito','neto','it','rc','tc'])p[k]=num(p[k]);
+  const cr=await cupRead();if(cr===false)return;cur.cupon=cr;if(cr&&cur.estado==='pagado'&&cr.estado==='reservado'){cr.estado='usado';cr.fecha=cur.fPago||today();toast('Cupón marcado como usado')}
+  const p={...cur};delete p._estado0;if(!p.cupon)delete p.cupon;p.items=p.items.filter(i=>i.d||num(i.p));for(const k of ['desc','iva','retIva','retIsr','credito','neto','it','rc','tc'])p[k]=num(p[k]);
   p.upd=Date.now();
   try{await persist(p);toast('Proyecto guardado');closeP()}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
 };
 $('borrar').onclick=()=>{$('conf').style.display='flex'};
 $('no').onclick=()=>{$('conf').style.display='none'};
 $('sí').onclick=async()=>{try{await remove(cur.id);toast('Proyecto eliminado');closeP()}catch(err){toast('No se pudo eliminar')}};
+
+/* ---------- cupones (solo huellas PBKDF2, nunca los códigos) ---------- */
+const CUP={h:['e7c31dbcbc68fffe2ca2b9d71e36c24f','eb86f648196c7093a79a581a36451697','45ab041a553dc3c6936fa6cae29dc83e','bff6b8aaf77b9d3750b2793ca0276d66','2ccb09f44c3980a64bb31e96bed88108','5bee7aefe5e6b1a0f2959b5c752cfb09','1b733fb611b15cdf8b1bab34630459f1','fd9a9d497d78b620956baa60ff151f1c','6026290ec7da07308e0389132d3e26d5','fedfda3b9979fb5690087bffa0820b04'],sal:'pls-cupones-2027',it:200000,hasta:'2027-12-31'};
+const cupNorm=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return t.length===11?t.slice(0,5)+'-'+t.slice(5,9)+'-'+t.slice(9):String(v||'').trim().toUpperCase()};
+const cupMemo={};
+/* los códigos se guardan con los proyectos (protegidos por inicio de sesión), nunca en esta página */
+var CUPC={};const CUPID='__cupones';
+function cupSplit(L){const k=L.find(x=>x&&x.id===CUPID);if(k)CUPC=k.codigos||{};return L.filter(x=>x&&x.id!==CUPID)}
+async function cupGuardar(){const o={id:CUPID,tipo:'cupones',codigos:CUPC,upd:Date.now()};
+  if(sb){const{error}=await sb.from('proyectos').upsert({id:CUPID,data:o,updated_at:new Date().toISOString()});if(error)throw error}else if(db)await db.doc('proyectos/'+CUPID).set(o);else localStorage.setItem('pls-cupones',JSON.stringify(CUPC))}
+async function cupAprender(n,code){if(!n||CUPC[n]===code)return;CUPC[n]=code;try{await cupGuardar()}catch(e){}renderCup()}
+async function cupNum(code){code=cupNorm(code);if(!code)return 0;if(!crypto.subtle){toast('Abre la página con https para validar cupones');return 0}if(code in cupMemo)return cupMemo[code];const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(CUP.sal),iterations:CUP.it},k,128);const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');return cupMemo[code]=CUP.h.indexOf(h)+1}
+const cupDe=n=>P.find(p=>p.cupon&&p.cupon.n===n&&p.estado!=='cancelado');
+function cupEstado(n){const p=cupDe(n);if(p)return p.cupon.estado==='usado'?['Usado','#1f7a4d',p]:['Se usará','#d98b00',p];return today()>CUP.hasta?['Vencido','#8a96a0',null]:['Pendiente','#7c9cc4',null]}
+window.renderCup=()=>renderCup();
+function renderCup(){if(!$('cRows'))return;const L=CUP.h.map((_,i)=>[i+1,...cupEstado(i+1)]),c=k=>L.filter(x=>x[1]===k).length,falta=CUP.h.filter((_,i)=>!CUPC[i+1]).length;$('cCarga').hidden=!falta;$('cFalta').textContent=falta;
+  $('cFigs').innerHTML=[['Pendientes',c('Pendiente')],['Se usarán',c('Se usará')],['Usados',c('Usado')]].map(f=>`<div><b>${f[1]}</b><span>${f[0]}</span></div>`).join('')+(c('Vencido')?`<div><b>${c('Vencido')}</b><span>Vencidos</span></div>`:'');
+  $('cRows').innerHTML=L.map(([n,t,col,p])=>`<tr${p?` data-id="${esc(p.id)}" tabindex="0"`:''}><td>${n}</td><td>${(CUPC[n]||p)?`<span class="ccode">${esc(CUPC[n]||p.cupon.codigo)}</span>`:'<span class="small">Falta cargar</span>'}</td><td><span class="pill"><span class="dot" style="background:${col}"></span>${t}</span></td><td>${p?`<b>${esc(p.nombre)}</b><div class="small">${esc(p.folio||'')}</div>`:''}</td><td>${p?esc(p.cliente):''}</td><td>${p?esc(fdate(p.cupon.estado==='usado'?(p.cupon.fecha||p.fPago):p.fCot)):''}</td></tr>`).join('')}
+$('cRows').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)openP(P.find(p=>p.id===r.dataset.id))};
+$('cRows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-id]');if(r)openP(P.find(p=>p.id===r.dataset.id))}};
+$('cVer').onsubmit=async e=>{e.preventDefault();const m=$('cVerM'),c=$('cVerQ').value;if(!c.trim()){m.textContent='';return}m.className='cmsg';m.textContent='Verificando…';const n=await cupNum(c);
+  if(!n){m.className='cmsg bad';m.textContent='Código no válido.';return}cupAprender(n,cupNorm(c));const[t,,p]=cupEstado(n);
+  m.className='cmsg '+(t==='Pendiente'?'ok':'bad');m.textContent=`Cupón ${n} de ${CUP.h.length}: `+(t==='Pendiente'?'válido y sin usar.':t==='Vencido'?'vencido.':`${t.toLowerCase()} en “${p.nombre}”.`)};
+async function cupCheck(){const m=$('cupMsg'),c=$('cupCod').value;$('cupApl').hidden=true;if(!c.trim()){m.style.color='';m.textContent='Opcional. Si el cliente tiene un cupón, escribe aquí su código.';return null}
+  m.style.color='';m.textContent='Verificando código…';const n=await cupNum(c);if(cupNorm($('cupCod').value)!==cupNorm(c))return null;
+  if(!n){m.style.color='var(--red)';m.textContent='Código no válido.';return false}const o=cupDe(n);
+  if(o&&o.id!==cur?.id){m.style.color='var(--red)';m.textContent=`Este cupón ya está en “${o.nombre}” (${o.cupon.estado==='usado'?'usado':'se usará'}).`;return false}
+  if(today()>CUP.hasta&&!(cur?.cupon?.n===n)){m.style.color='var(--red)';m.textContent='Este cupón venció el 31 de diciembre de 2027.';return false}
+  m.style.color='var(--g)';m.textContent=`Cupón ${n} de ${CUP.h.length} válido: 10% de descuento en un producto.`+(document.querySelector('[name=modo]:checked')?.value==='ret'?' Aplica el 10% al monto del producto.':'');
+  $('cupApl').hidden=document.querySelector('[name=modo]:checked')?.value==='ret'||num($('desc').value)===10;return n}
+async function cupRead(){const c=$('cupCod').value;if(!c.trim())return null;const n=await cupCheck();if(!n){toast('Revisa el código del cupón');$('cupCod').focus();return false}
+  cupAprender(n,cupNorm(c));const est=$('cupEst').value,prev=cur.cupon?.n===n?cur.cupon:null;return{n,codigo:cupNorm(c),estado:est,fecha:est==='usado'?(prev?.estado==='usado'&&prev.fecha?prev.fecha:today()):''}}
+$('cCargaF').onsubmit=async e=>{e.preventDefault();const T=($('cCargaT').value.toUpperCase().match(/NAV27[-\s]?[A-Z0-9]{4}[-\s]?[A-Z0-9]{2}/g)||[]);if(!T.length){toast('No encontré códigos NAV27 en el texto');return}
+  $('cCargaB').disabled=true;$('cCargaB').textContent='Verificando…';let ok=0,mal=0;for(const t of T){const c=cupNorm(t),n=await cupNum(c);if(n){CUPC[n]=c;ok++}else mal++}
+  try{await cupGuardar();toast(`${ok} código${ok===1?'':'s'} guardado${ok===1?'':'s'}`+(mal?` · ${mal} no válido${mal===1?'':'s'}`:''));$('cCargaT').value=''}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
+  $('cCargaB').disabled=false;$('cCargaB').textContent='Guardar códigos';renderCup()};
+$('cupCod').addEventListener('change',cupCheck);$('cupCod').addEventListener('input',()=>{clearTimeout(cupCheck.t);cupCheck.t=setTimeout(cupCheck,500)});
+$('cupApl').onclick=()=>{$('desc').value=10;drawSum();$('cupApl').hidden=true;toast('Descuento de 10% aplicado')};
 
 /* ---------- attachments ---------- */
 const AK={cot:['aCot','application/pdf,image/*,.doc,.docx,.xlsx'],fac:['aFac','application/pdf,image/*'],xml:['aXml','.xml,text/xml'],ocd:['aOc','application/pdf,image/*']};
@@ -552,9 +612,10 @@ $('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;
 </script>
 <script>
 (()=>{const $=id=>document.getElementById(id);
- const set=()=>{const sis=location.hash==='#sistemas';
-  $('cotHead').hidden=sis;$('sisHead').hidden=!sis;$('sistemas').hidden=!sis;document.querySelector('main').hidden=sis;
-  for(const a of document.querySelectorAll('.tabs a')){if((a.dataset.tab==='sis')===sis)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}};
+ const set=()=>{const t=location.hash==='#sistemas'?'sis':location.hash==='#cupones'?'cup':'cot';
+  $('cotHead').hidden=t!=='cot';document.querySelector('main').hidden=t!=='cot';$('sisHead').hidden=t!=='sis';$('sistemas').hidden=t!=='sis';$('cupHead').hidden=t!=='cup';$('cupones').hidden=t!=='cup';
+  if(t==='cup'&&window.renderCup)renderCup();
+  for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}};
  document.querySelector('.tabs a[data-tab=cot]').addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',location.pathname+location.search);set()});
  addEventListener('hashchange',set);addEventListener('popstate',set);set()})();
 </script>
