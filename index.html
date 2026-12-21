@@ -55,26 +55,6 @@ nav.top .btn{min-height:44px;padding:0 18px}
 .trust{margin-top:36px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;color:var(--mut);font-size:14px}
 .trust b{font:800 italic 21px Poppins,sans-serif;color:#fff;opacity:.9}
 .scene{width:100%;height:auto;display:block}
-/* segmentos de servicios */
-.segnav{display:flex;flex-wrap:wrap;gap:10px;margin:-14px 0 28px}
-.segnav a{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border:1px solid var(--rule);border-radius:999px;background:var(--pan);color:#fff;text-decoration:none;font-size:14.5px;font-weight:600}
-.segnav a:hover{border-color:var(--g)}
-.segnav .tl{width:28px;height:28px;border-radius:8px}
-.segnav .tl svg{width:17px;height:17px}
-.segs{display:grid;gap:22px}
-.seg{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;border:1px solid var(--rule);border-radius:16px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent);scroll-margin-top:90px}
-.seghd{display:flex;flex-direction:column;gap:12px;padding:6px 4px}
-.seghd .num{font:700 13px Poppins,sans-serif;color:var(--m);letter-spacing:.08em}
-.seghd h3{font-size:22px;margin:0}
-.seghd p{color:var(--mut);font-size:15px;margin:0}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
-.tool{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:#dfe9e5}
-.tl{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.25)}
-.tl svg{width:24px;height:24px}
-.segc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.segc .svc{padding:22px 20px}
-@media(max-width:860px){.seg{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.seg{padding:16px}.segnav{margin-top:-20px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.segnav a{flex:none}}
 /* problems */
 .split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start}
 .split .lede{margin-top:18px}
@@ -343,8 +323,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 
 <section class="band" id="servicios" style="padding-top:0"><div class="wrap">
   <div class="head"><div><p class="kick">Nuestras soluciones</p><h2>Servicios</h2></div><p class="lede">Soluciones personalizadas que se adaptan a tus necesidades para simplificar tus procesos y mejorar tu productividad.</p></div>
-  <nav class="segnav" id="segnav" aria-label="Segmentos de servicios"></nav>
-  <div class="segs" id="svcs"></div>
+  <div class="grid" id="svcs"></div>
 </div></section>
 
 <section class="band" id="sistemas" style="padding-top:0"><div class="wrap">
@@ -424,26 +403,7 @@ $('trust').innerHTML=(S.clientes||[]).length?'<span>Han confiado en nosotros</sp
 $('probs').innerHTML=(S.problemas||[]).map(p=>`<li>${ic('x')}<span>${esc(p)}</span></li>`).join('');
 
 const svcs=S.servicios||[];
-const TL={
- powerapps:['Power Apps','#5c1d5a','#b04aa9','<rect x="7" y="3" width="10" height="18" rx="2.2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9.5 8h2v2h-2zM12.5 8h2v2h-2zM9.5 11h2v2h-2zM12.5 11h2v2h-2z" fill="#fff"/><path d="M10.5 18h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],
- automate:['Power Automate','#0047b3','#3d8cff','<path d="M4 6h7l4 6-4 6H4l4-6z" fill="#fff" opacity=".55"/><path d="M10 6h6l4 6-4 6h-6l4-6z" fill="#fff"/>'],
- powerbi:['Power BI','#c99700','#f5cf2b','<rect x="5" y="12" width="3.4" height="7" rx="1" fill="#3a2a00"/><rect x="10.3" y="8" width="3.4" height="11" rx="1" fill="#3a2a00" opacity=".85"/><rect x="15.6" y="4" width="3.4" height="15" rx="1" fill="#3a2a00" opacity=".7"/>'],
- sharepoint:['SharePoint','#03595c','#2fb5bd','<circle cx="10" cy="9" r="5" fill="#fff" opacity=".95"/><circle cx="15.5" cy="14" r="4" fill="#fff" opacity=".7"/><circle cx="9.5" cy="16.5" r="3" fill="#fff" opacity=".5"/>'],
- excel:['Excel','#0b5c30','#2ba564','<rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="#fff" stroke-width="1.6" opacity=".6"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16" stroke="#fff" stroke-width="1.2" opacity=".6"/><path d="m11.5 8.5 5 7m0-7-5 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'],
- teams:['Teams','#3d43a6','#7b83eb','<circle cx="10" cy="8" r="3" fill="#fff"/><path d="M4.5 18.5c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5z" fill="#fff"/><circle cx="16.5" cy="9" r="2.2" fill="#fff" opacity=".65"/><path d="M15.5 13c2.4 0 4.2 1.8 4.2 4.5h-3" fill="#fff" opacity=".65"/>'],
- outlook:['Outlook','#03529a','#2aa0e6','<rect x="4" y="6" width="16" height="12" rx="2" fill="#fff"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="#0a5fae" stroke-width="1.7" stroke-linejoin="round"/>'],
- forms:['Forms','#005a50','#1aa391','<rect x="5" y="4" width="14" height="16" rx="2" fill="#fff" opacity=".95"/><path d="m8 9 1.2 1.2L11.5 8M8 14l1.2 1.2 2.3-2.2" fill="none" stroke="#00756a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 9.3h3.5M13 14.3h3.5" stroke="#00756a" stroke-width="1.6" stroke-linecap="round"/>'],
- web:['Web','#075c4b','#12a586','<rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M3.5 9h17" stroke="#fff" stroke-width="1.7"/><circle cx="6.3" cy="7" r=".8" fill="#fff"/><circle cx="8.8" cy="7" r=".8" fill="#fff"/><path d="m10 12.5-2 2 2 2m4-4 2 2-2 2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>']
-};
-const tl=k=>{const t=TL[k];return t?`<span class="tl" style="background:linear-gradient(145deg,${t[2]},${t[1]})"><svg viewBox="0 0 24 24" aria-hidden="true">${t[3]}</svg></span>`:''};
-const card=s=>`<article class="svc"><span class="ic">${ic(s.icono)}</span><span class="tag">${esc(s.etiqueta)}</span><h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p>${s.enlace?`<a href="${esc(s.enlace)}">Ver sistemas →</a>`:`<a href="#contacto" data-svc="${esc(s.nombre)}">Quiero esto →</a>`}</article>`;
-const SEG=(S.segmentos||[]).filter(g=>svcs.some(s=>s.segmento===g.id));
-if(SEG.length){
- const resto=svcs.filter(s=>!SEG.some(g=>g.id===s.segmento));
- if(resto.length)SEG.push({id:'otros',nombre:'Otros servicios',texto:'',herramientas:[]});
- $('segnav').innerHTML=SEG.map(g=>`<a href="#seg-${esc(g.id)}">${(g.herramientas||[]).length?tl(g.herramientas[0]):`<span class="tl" style="background:var(--g)"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:#fff"><use href="#i-soporte"/></svg></span>`}${esc(g.nombre)}</a>`).join('');
- $('svcs').innerHTML=SEG.map((g,i)=>{const L=g.id==='otros'?resto:svcs.filter(s=>s.segmento===g.id);return `<div class="seg" id="seg-${esc(g.id)}"><div class="seghd"><span class="num">${String(i+1).padStart(2,'0')}</span><h3>${esc(g.nombre)}</h3>${g.texto?`<p>${esc(g.texto)}</p>`:''}${(g.herramientas||[]).length?`<div class="tools">${g.herramientas.filter(k=>TL[k]).map(k=>`<span class="tool">${tl(k)}${esc(TL[k][0])}</span>`).join('')}</div>`:''}</div><div class="segc">${L.map(card).join('')}</div></div>`}).join('');
-}else{$('svcs').className='grid';$('segnav').hidden=true;$('svcs').innerHTML=svcs.map(card).join('')}
+$('svcs').innerHTML=svcs.map(s=>`<article class="svc"><span class="ic">${ic(s.icono)}</span><span class="tag">${esc(s.etiqueta)}</span><h3>${esc(s.nombre)}</h3><p>${esc(s.texto)}</p><a href="#contacto" data-svc="${esc(s.nombre)}">Quiero esto →</a></article>`).join('');
 $('fSvc').innerHTML='<option value="">Elige una opción</option>'+svcs.map(s=>`<option>${esc(s.nombre)}</option>`).join('')+'<option>Otro / no estoy seguro</option>';
 $('svcs').addEventListener('click',e=>{const a=e.target.closest('[data-svc]');if(a)$('fSvc').value=a.dataset.svc});
 
