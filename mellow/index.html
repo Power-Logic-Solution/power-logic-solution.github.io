@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mellow · Catálogo</title>
+<meta name="theme-color" content="#f7f3ee">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3ee;--pap:#fffdfa;--ink:#2b2622;--mut:#857a70;--line:#e6ddd2;--acc:#8a7560;--acc2:#6f5d4b;--ok:#5d7a5f;--bad:#a85a4a;--serif:"Cormorant Garamond",Georgia,serif;--sans:Jost,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(247,243,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font:500 26px/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;margin-right:auto;padding-left:.2em}
+.logo small{display:block;font:400 10px/1 var(--sans);letter-spacing:.32em;color:var(--mut);margin-top:6px}
+nav{display:flex;gap:4px}
+nav a{padding:8px 14px;border-radius:99px;text-decoration:none;color:var(--mut);font-weight:500;font-size:14px;letter-spacing:.04em}
+nav a.on{background:var(--ink);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+.view{display:none}.view.on{display:block}
+h2{font:500 34px/1.1 var(--serif);margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.in,select.in,textarea.in{background:var(--pap);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+.in:focus{border-color:var(--acc)}
+.bar .in{width:auto;flex:1 1 200px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:99px;padding:10px 20px;font-weight:500;cursor:pointer;letter-spacing:.03em;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#000}
+.btn.lt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.lt:hover{border-color:var(--ink)}
+.btn.dg{background:transparent;color:var(--bad);border-color:#e7c8c0}
+.btn.sm{padding:6px 13px;font-size:13px}
+.kpis{display:flex;gap:26px;flex-wrap:wrap;margin:0 0 22px;color:var(--mut);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.kpis b{display:block;font:500 28px/1.1 var(--serif);color:var(--ink);letter-spacing:0;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
+.card{background:var(--pap);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:3/4;background:#efe8df;position:relative;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font:italic 18px var(--serif)}
+.badge{position:absolute;top:10px;left:10px;background:rgba(43,38,34,.85);color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px}
+.badge.of{background:var(--acc)}
+.badge.r{left:auto;right:10px}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:3px;flex:1}
+.cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.cb h3{font:500 21px/1.15 var(--serif);margin:0}
+.pr{font:500 19px var(--serif)}
+.pr s{color:var(--mut);font-size:15px;margin-left:6px}
+.cb .cod{font-size:12px;color:var(--mut)}
+.cb .acts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.empty{text-align:center;padding:60px 20px;color:var(--mut);border:1px dashed var(--line);border-radius:16px}
+.empty h3{font:500 28px var(--serif);color:var(--ink);margin:0 0 6px}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(860px,96vw);max-height:94vh;background:var(--pap);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(30,25,20,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--pap);z-index:2}
+.dh h3{font:500 26px var(--serif);margin:0}
+.x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--mut)}
+.db{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:16px 22px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--pap);flex-wrap:wrap}
+.df .sp{margin-right:auto}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:500}
+label.f .in{text-transform:none;letter-spacing:0;color:var(--ink);font-size:15px;font-weight:400}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fs{display:flex;flex-direction:column;gap:13px}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ft{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#efe8df;border:2px solid transparent}
+.ft.main{border-color:var(--ink)}
+.ft img{width:100%;height:100%;object-fit:cover}
+.ft .tb{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:5px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.ft button{border:0;background:rgba(255,255,255,.92);border-radius:99px;font-size:11px;padding:3px 8px;cursor:pointer}
+.ft .pm{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;font-size:10px;letter-spacing:.1em;padding:2px 7px;border-radius:99px}
+.add{aspect-ratio:3/4;border:1.5px dashed #cdbfae;border-radius:10px;display:grid;place-items:center;text-align:center;cursor:pointer;color:var(--mut);font-size:13px;padding:8px}
+.add b{display:block;font:400 34px/1 var(--serif);color:var(--acc)}
+.hint{font-size:12px;color:var(--mut);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--pap);border-radius:8px;padding:6px 11px;cursor:pointer;font-size:13px;min-width:40px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.tg label{display:flex;gap:7px;align-items:center;cursor:pointer}
+/* catalogo */
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--pap);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.panel h4{font:500 22px var(--serif);margin:0}
+.lays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:10px 6px 8px;text-align:center;cursor:pointer;font-size:12px;background:var(--pap)}
+.lay.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.lay i{display:grid;margin:0 auto 6px;width:34px;height:46px;gap:2px;border:1px solid #cdbfae;padding:3px;border-radius:3px}
+.lay i span{background:#d8cbbb;border-radius:1px}
+.sel{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.si{position:relative;cursor:pointer;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--pap)}
+.si.on{border-color:var(--ink)}
+.si img,.si .nm0{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#efe8df}
+.si .ck{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:13px}
+.si.on .ck{background:var(--ink);color:#fff;border-color:var(--ink)}
+.si .nm{font-size:12.5px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si.off{opacity:.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;opacity:0;transition:.25s;z-index:99;pointer-events:none;font-size:14px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.meter{height:8px;background:#ece4da;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+@media(max-width:780px){.db,.cols{grid-template-columns:minmax(0,1fr)}.hd{padding:12px 16px}main{padding:20px 14px 70px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cb{padding:10px 11px 12px}.cb h3{font-size:18px}.cb .acts{flex-wrap:wrap}.cb .acts .btn{flex:1}.logo{font-size:22px}h2{font-size:28px}}
+@media(max-width:420px){nav a{padding:7px 10px;font-size:13px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <div class="logo" id="logo">Mellow<small>CATÁLOGO</small></div>
+  <nav><a href="#prendas" data-v="prendas">Prendas</a><a href="#catalogo" data-v="catalogo">Catálogo PDF</a><a href="#ajustes" data-v="ajustes">Ajustes</a></nav>
+</div></header>
+
+<main>
+<section class="view" id="v-prendas">
+  <div class="bar" style="align-items:end"><div style="margin-right:auto"><h2>Prendas</h2><p class="sub" style="margin:0">Agrega tus prendas con foto y precio para armar el catálogo.</p></div><button class="btn" id="nueva">+ Nueva prenda</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="bar"><input class="in" id="q" placeholder="Buscar por nombre, código o color…"><select class="in" id="fCat" style="flex:0 1 200px"></select><select class="in" id="fEst" style="flex:0 1 170px"><option value="">Todas</option><option value="disp">Disponibles</option><option value="agot">Agotadas</option><option value="dest">Destacadas</option></select></div>
+  <div class="grid" id="lista"></div>
+</section>
+
+<section class="view" id="v-catalogo">
+  <h2>Catálogo PDF</h2><p class="sub">El PDF se arma siempre con tus prendas y precios actuales. Las prendas nuevas se incluyen solas; toca una foto para sacarla o ponerla.</p>
+  <div class="cols">
+    <div class="panel">
+      <h4>Diseño</h4>
+      <div class="lays" id="lays">
+        <div class="lay on" data-l="1"><i style="grid-template-columns:1.2fr 1fr"><span></span><span style="background:none;border-top:2px solid #d8cbbb;border-bottom:2px solid #d8cbbb;height:40%;align-self:center"></span></i>Editorial<br><small>1 por hoja</small></div>
+        <div class="lay" data-l="2"><i style="grid-template-rows:1fr 1fr;grid-template-columns:1fr 1fr"><span></span><span style="background:none"></span><span style="background:none"></span><span></span></i>Duo<br><small>2 por hoja</small></div>
+        <div class="lay" data-l="4"><i style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><span></span><span></span><span></span><span></span></i>Galería<br><small>4 por hoja</small></div>
+      </div>
+      <label class="f">Título del catálogo<input class="in" id="cTit" placeholder="Ej.: Colección Verano"></label>
+      <label class="f">Subtítulo / temporada<input class="in" id="cSub" placeholder="Ej.: 2027"></label>
+      <div class="tg" style="flex-direction:column;gap:9px">
+        <label><input type="checkbox" id="oPort" checked> Portada</label>
+        <label><input type="checkbox" id="oPrec" checked> Mostrar precios</label>
+        <label><input type="checkbox" id="oTal" checked> Mostrar tallas y colores</label>
+        <label><input type="checkbox" id="oGrp" checked> Ordenar por categoría</label>
+        <label><input type="checkbox" id="oCont" checked> Hoja final de contacto</label>
+      </div>
+      <button class="btn" id="gen">Generar PDF del catálogo</button>
+      <p class="hint" style="margin:0">En la vista previa elige <b>Guardar como PDF</b> como impresora.</p>
+    </div>
+    <div>
+      <div class="bar" style="margin-bottom:12px"><b id="selN" style="margin-right:auto"></b><select class="in" id="sCat" style="flex:0 1 180px"></select><button class="btn lt sm" id="sAll">Todas</button><button class="btn lt sm" id="sDisp">Solo disponibles</button><button class="btn lt sm" id="sNone">Ninguna</button></div>
+      <div class="sel" id="sel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-ajustes">
+  <h2>Ajustes</h2><p class="sub">Datos que aparecen en el catálogo.</p>
+  <div class="cols">
+    <div class="panel">
+      <h4>Tu marca</h4>
+      <label class="f">Nombre de la marca<input class="in" id="aMarca"></label>
+      <label class="f">Frase (opcional)<input class="in" id="aFrase" placeholder="Ej.: Prendas para vivir con calma"></label>
+      <div class="row"><label class="f">WhatsApp<input class="in" id="aWa" inputmode="tel" placeholder="Ej.: 7xxxxxxx"></label><label class="f">Instagram<input class="in" id="aIg" placeholder="usuario"></label></div>
+      <div class="row"><label class="f">Ciudad<input class="in" id="aCiu" placeholder="Ej.: Cochabamba"></label><label class="f">Moneda<input class="in" id="aMon"></label></div>
+      <label class="f">Nota del catálogo<input class="in" id="aNota"></label>
+      <button class="btn" id="aGuardar">Guardar ajustes</button>
+    </div>
+    <div class="panel">
+      <h4>Respaldo</h4>
+      <p class="hint" style="margin:0">Las prendas y fotos se guardan en este navegador. Descarga un respaldo de vez en cuando y guárdalo en tu Drive o correo.</p>
+      <div><div class="meter"><i id="mBar" style="width:0"></i></div><p class="hint" id="mTxt"></p></div>
+      <div class="bar" style="margin:0"><button class="btn" id="bExp">Descargar respaldo</button><label class="btn lt">Restaurar respaldo<input type="file" id="bImp" accept=".json,application/json" hidden></label></div>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%">
+      <h4>Categorías</h4>
+      <p class="hint" style="margin:0">Separadas por coma. Aparecen al crear una prenda.</p>
+      <textarea class="in" id="aCats" rows="3"></textarea>
+      <button class="btn lt" id="aCatsG">Guardar categorías</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+  <div class="dh"><h3 id="dT">Nueva prenda</h3><button class="x" value="cancel" type="button" id="dX">×</button></div>
+  <div class="db">
+    <div>
+      <div class="fotos" id="fotos"></div>
+      <p class="hint">La primera foto (marcada <b>Principal</b>) es la que sale en el catálogo. Fotos verticales se ven mejor.</p>
+      <input type="file" id="fIn" accept="image/*" multiple hidden>
+    </div>
+    <div class="fs">
+      <label class="f">Nombre<input class="in" id="eNom" required placeholder="Ej.: Vestido lino Arena"></label>
+      <div class="row"><label class="f">Categoría<input class="in" id="eCat" list="cats" placeholder="Ej.: Vestidos"></label><label class="f">Código<input class="in" id="eCod"></label></div>
+      <datalist id="cats"></datalist>
+      <div class="row"><label class="f">Precio<input class="in" id="ePre" type="number" min="0" step="0.5" inputmode="decimal" required></label><label class="f">Precio antes (oferta)<input class="in" id="eAnt" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Opcional"></label></div>
+      <label class="f">Tallas<div class="chips" id="eTal"></div></label>
+      <div class="row"><label class="f">Colores<input class="in" id="eCol" placeholder="Ej.: Arena, negro"></label><label class="f">Material<input class="in" id="eMat" placeholder="Ej.: Lino"></label></div>
+      <label class="f">Descripción<textarea class="in" id="eDes" rows="3" placeholder="Corte, caída, cómo combinarla…"></textarea></label>
+      <div class="tg"><label><input type="checkbox" id="eAgo"> Agotada</label><label><input type="checkbox" id="eDst"> Destacada (va en la portada)</label></div>
+    </div>
+  </div>
+  <div class="df"><button type="button" class="btn dg sp" id="eDel">Eliminar</button><button type="button" class="btn lt" id="eFicha">Ficha PDF</button><button type="button" class="btn lt" id="eCan">Cancelar</button><button type="submit" class="btn" id="eOk">Guardar prenda</button></div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
+const TALLAS=['XS','S','M','L','XL','XXL','Única'];
+const DEF={marca:'Mellow',frase:'',wa:'',ig:'',ciu:'',mon:'Bs',nota:'Precios sujetos a disponibilidad.',cats:'Vestidos, Blusas, Poleras, Pantalones, Faldas, Abrigos, Conjuntos, Accesorios'};
+let A=Object.assign({},DEF,JSON.parse(localStorage.getItem('mellow-ajustes')||'{}'));
+const saveA=()=>localStorage.setItem('mellow-ajustes',JSON.stringify(A));
+const money=n=>(A.mon?A.mon+' ':'')+Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
+
+/* ---------- IndexedDB ---------- */
+let DB;
+const openDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open('mellow',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('fotos',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const st=(s,m='readonly')=>DB.transaction(s,m).objectStore(s);
+const req=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const dbAll=s=>req(st(s).getAll());
+const dbGet=(s,k)=>req(st(s).get(k));
+const dbPut=(s,v)=>req(st(s,'readwrite').put(v));
+const dbDel=(s,k)=>req(st(s,'readwrite').delete(k));
+const dbClear=s=>req(st(s,'readwrite').clear());
+
+let ITEMS=[];
+const THUMB=new Map();
+async function thumbURL(id){if(THUMB.has(id))return THUMB.get(id);const f=await dbGet('fotos',id);if(!f)return '';const u=URL.createObjectURL(f.thumb||f.blob);THUMB.set(id,u);return u}
+function dropThumb(id){const u=THUMB.get(id);if(u)URL.revokeObjectURL(u);THUMB.delete(id)}
+
+/* ---------- imágenes ---------- */
+function loadImg(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{ok(i);URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('img'))};i.src=u})}
+function resize(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}
+async function guardarFoto(file){const img=await loadImg(file);const id='f'+uid();const blob=await resize(img,1600,.86),thumb=await resize(img,480,.8);await dbPut('fotos',{id,blob,thumb});return id}
+const toData=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+const fromData=async d=>(await fetch(d)).blob();
+
+/* ---------- navegación ---------- */
+function go(){const v=(location.hash||'#prendas').slice(1);const ok=['prendas','catalogo','ajustes'].includes(v)?v:'prendas';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='catalogo')renderSel();if(ok==='ajustes')renderAj();window.scrollTo(0,0)}
+addEventListener('hashchange',go);
+
+const catsList=()=>{const s=new Set(A.cats.split(',').map(x=>x.trim()).filter(Boolean));ITEMS.forEach(i=>i.categoria&&s.add(i.categoria));return [...s]};
+function fillCats(){const c=catsList();$('cats').innerHTML=c.map(x=>`<option value="${esc(x)}">`).join('');
+ const usadas=[...new Set(ITEMS.map(i=>i.categoria||'Sin categoría'))].sort();
+ for(const [id,first] of [['fCat','Todas las categorías'],['sCat','Todas las categorías']]){const el=$(id),v=el.value;el.innerHTML=`<option value="">${first}</option>`+usadas.map(x=>`<option>${esc(x)}</option>`).join('');el.value=usadas.includes(v)?v:''}
+ const l=$('logo');l.firstChild.textContent=A.marca||'Mellow';document.title=(A.marca||'Mellow')+' · Catálogo'}
+
+/* ---------- lista ---------- */
+async function renderLista(){
+ fillCats();
+ const q=$('q').value.trim().toLowerCase(),fc=$('fCat').value,fe=$('fEst').value;
+ const disp=ITEMS.filter(i=>!i.agotada);
+ $('kpis').innerHTML=`<span><b>${ITEMS.length}</b>prendas</span><span><b>${disp.length}</b>disponibles</span><span><b>${new Set(ITEMS.map(i=>i.categoria||'Sin categoría')).size}</b>categorías</span>`;
+ let L=ITEMS.filter(i=>(!q||[i.nombre,i.codigo,i.colores,i.material,i.categoria].join(' ').toLowerCase().includes(q))&&(!fc||(i.categoria||'Sin categoría')===fc)&&(!fe||(fe==='disp'?!i.agotada:fe==='agot'?i.agotada:i.destacada)));
+ L.sort((a,b)=>(b.mod||0)-(a.mod||0));
+ if(!ITEMS.length){$('lista').innerHTML=`<div class="empty" style="grid-column:1/-1"><h3>Tu catálogo está vacío</h3><p>Agrega tu primera prenda con su foto y precio.</p><button class="btn" onclick="editar()">+ Nueva prenda</button></div>`;return}
+ if(!L.length){$('lista').innerHTML=`<div class="empty" style="grid-column:1/-1">No hay prendas con ese filtro.</div>`;return}
+ const urls=await Promise.all(L.map(i=>i.fotos?.[0]?thumbURL(i.fotos[0]):''));
+ $('lista').innerHTML=L.map((i,k)=>`<article class="card"><div class="ph" data-e="${i.id}">${urls[k]?`<img src="${urls[k]}" alt="" loading="lazy">`:'<span class="none">Sin foto</span>'}${i.agotada?'<span class="badge">Agotada</span>':Number(i.antes)>Number(i.precio)?'<span class="badge of">Oferta</span>':''}${i.destacada?'<span class="badge r">★</span>':''}</div><div class="cb"><span class="cat">${esc(i.categoria||'Sin categoría')}</span><h3 data-e="${i.id}" style="cursor:pointer">${esc(i.nombre)}</h3><span class="pr">${money(i.precio)}${Number(i.antes)>Number(i.precio)?`<s>${money(i.antes)}</s>`:''}</span><span class="cod">${esc(i.codigo)}${i.tallas?.length?' · '+esc(i.tallas.join(' ')):''}</span><div class="acts"><button class="btn lt sm" data-e="${i.id}">Editar</button><button class="btn lt sm" data-f="${i.id}">Ficha PDF</button></div></div></article>`).join('');
+}
+$('lista').addEventListener('click',e=>{const a=e.target.closest('[data-e]'),f=e.target.closest('[data-f]');if(f)ficha(ITEMS.find(i=>i.id===f.dataset.f));else if(a)editar(a.dataset.e)});
+['q','fCat','fEst'].forEach(id=>$(id).addEventListener('input',renderLista));
+$('nueva').onclick=()=>editar();
+
+/* ---------- editor ---------- */
+let ED=null;
+function nextCod(){let m=0;ITEMS.forEach(i=>{const r=/(\d+)$/.exec(i.codigo||'');if(r)m=Math.max(m,+r[1])});return 'MEL-'+String(m+1).padStart(3,'0')}
+function editar(id){
+ const it=id?ITEMS.find(i=>i.id===id):null;
+ ED={id:it?.id||null,fotos:[...(it?.fotos||[])],nuevas:new Set(),quitadas:new Set(),tallas:new Set(it?.tallas||[])};
+ $('dT').textContent=it?'Editar prenda':'Nueva prenda';
+ $('eNom').value=it?.nombre||'';$('eCat').value=it?.categoria||'';$('eCod').value=it?.codigo||nextCod();
+ $('ePre').value=it?.precio??'';$('eAnt').value=it?.antes||'';$('eCol').value=it?.colores||'';$('eMat').value=it?.material||'';$('eDes').value=it?.desc||'';
+ $('eAgo').checked=!!it?.agotada;$('eDst').checked=!!it?.destacada;
+ $('eDel').hidden=!it;$('eFicha').hidden=!it;
+ renderTallas();renderFotos();
+ $('dlg').showModal();setTimeout(()=>{if(!it)$('eNom').focus()},50);
+}
+window.editar=editar;
+function renderTallas(){const all=[...TALLAS,...[...ED.tallas].filter(t=>!TALLAS.includes(t))];$('eTal').innerHTML=all.map(t=>`<button type="button" class="chip${ED.tallas.has(t)?' on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')+`<button type="button" class="chip" data-t="+">+ Otra</button>`}
+$('eTal').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;let t=b.dataset.t;if(t==='+'){t=(prompt('Talla (ej.: 38, 40, Talla 10)')||'').trim();if(!t)return;ED.tallas.add(t)}else ED.tallas.has(t)?ED.tallas.delete(t):ED.tallas.add(t);renderTallas()});
+async function renderFotos(){const urls=await Promise.all(ED.fotos.map(thumbURL));$('fotos').innerHTML=ED.fotos.map((f,k)=>`<div class="ft${k?'':' main'}"><img src="${urls[k]}" alt="">${k?'':'<span class="pm">PRINCIPAL</span>'}<div class="tb">${k?`<button type="button" data-m="${k}">Principal</button>`:'<span></span>'}<button type="button" data-q="${k}">Quitar</button></div></div>`).join('')+(ED.fotos.length<8?`<div class="add" id="addF"><div><b>+</b>Agregar fotos</div></div>`:'')}
+$('fotos').addEventListener('click',async e=>{
+ if(e.target.closest('#addF'))return $('fIn').click();
+ const m=e.target.closest('[data-m]'),q=e.target.closest('[data-q]');
+ if(m){const k=+m.dataset.m;const [f]=ED.fotos.splice(k,1);ED.fotos.unshift(f);renderFotos()}
+ if(q){const k=+q.dataset.q;const [f]=ED.fotos.splice(k,1);if(ED.nuevas.has(f)){ED.nuevas.delete(f);await dbDel('fotos',f);dropThumb(f)}else ED.quitadas.add(f);renderFotos()}
+});
+$('fIn').onchange=async e=>{const fs=[...e.target.files].slice(0,8-ED.fotos.length);e.target.value='';if(!fs.length)return;toast('Procesando fotos…');let mal=0;for(const f of fs){try{const id=await guardarFoto(f);ED.fotos.push(id);ED.nuevas.add(id)}catch{mal++}}renderFotos();toast(mal?`${mal} foto(s) no se pudieron leer. Prueba con JPG o PNG.`:'Fotos agregadas')};
+async function cerrar(guardado){if(!guardado&&ED){for(const f of ED.nuevas){await dbDel('fotos',f);dropThumb(f)}}ED=null;$('dlg').close()}
+$('dX').onclick=$('eCan').onclick=()=>cerrar(false);
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();cerrar(false)});
+$('frm').onsubmit=async e=>{e.preventDefault();
+ const nombre=$('eNom').value.trim(),precio=parseFloat($('ePre').value);
+ if(!nombre){$('eNom').focus();return toast('Escribe el nombre de la prenda')}
+ if(!(precio>=0)){$('ePre').focus();return toast('Escribe el precio')}
+ const cod=$('eCod').value.trim()||nextCod();
+ if(ITEMS.some(i=>i.codigo===cod&&i.id!==ED.id)){$('eCod').focus();return toast('Ese código ya existe')}
+ const prev=ITEMS.find(i=>i.id===ED.id);
+ const it={id:ED.id||'p'+uid(),codigo:cod,nombre,categoria:$('eCat').value.trim(),precio,antes:parseFloat($('eAnt').value)||0,tallas:[...ED.tallas],colores:$('eCol').value.trim(),material:$('eMat').value.trim(),desc:$('eDes').value.trim(),agotada:$('eAgo').checked,destacada:$('eDst').checked,fotos:ED.fotos,creado:prev?.creado||Date.now(),mod:Date.now()};
+ await dbPut('items',it);
+ for(const f of ED.quitadas){await dbDel('fotos',f);dropThumb(f)}
+ if(prev)ITEMS[ITEMS.indexOf(prev)]=it;else ITEMS.push(it);
+ ED.nuevas.clear();await cerrar(true);renderLista();toast(prev?'Prenda actualizada':'Prenda agregada');
+};
+$('eDel').onclick=async()=>{const it=ITEMS.find(i=>i.id===ED.id);if(!it||!confirm(`¿Eliminar "${it.nombre}" y sus fotos?`))return;await dbDel('items',it.id);for(const f of new Set([...it.fotos,...ED.fotos,...ED.quitadas])){await dbDel('fotos',f);dropThumb(f)}ITEMS=ITEMS.filter(i=>i!==it);ED.nuevas.clear();await cerrar(true);renderLista();toast('Prenda eliminada')};
+$('eFicha').onclick=()=>{const it=ITEMS.find(i=>i.id===ED.id);if(it)ficha(it)};
+
+/* ---------- selección del catálogo ---------- */
+let LAY='1';
+// Selección: las prendas nuevas entran solas; las agotadas solo si las eliges. Se recuerda entre visitas.
+const SX=JSON.parse(localStorage.getItem('mellow-sel')||'{"fuera":[],"agot":[]}');
+const FUERA=new Set(SX.fuera),AGOT=new Set(SX.agot);
+const saveSel=()=>{const ids=new Set(ITEMS.map(i=>i.id));localStorage.setItem('mellow-sel',JSON.stringify({fuera:[...FUERA].filter(x=>ids.has(x)),agot:[...AGOT].filter(x=>ids.has(x))}))};
+const esSel=i=>i.agotada?AGOT.has(i.id):!FUERA.has(i.id);
+const ponSel=(i,v)=>{if(i.agotada){v?AGOT.add(i.id):AGOT.delete(i.id)}else{v?FUERA.delete(i.id):FUERA.add(i.id)}};
+async function renderSel(){fillCats();const c=$('sCat').value;const L=ITEMS.filter(i=>!c||(i.categoria||'Sin categoría')===c).sort((a,b)=>(a.categoria||'').localeCompare(b.categoria||'')||a.nombre.localeCompare(b.nombre));
+ const urls=await Promise.all(L.map(i=>i.fotos?.[0]?thumbURL(i.fotos[0]):''));
+ $('sel').innerHTML=L.length?L.map((i,k)=>`<div class="si${esSel(i)?' on':''}${i.agotada?' off':''}" data-s="${i.id}">${urls[k]?`<img src="${urls[k]}" alt="">`:'<div class="nm0"></div>'}<span class="ck">${esSel(i)?'✓':''}</span><div class="nm">${esc(i.nombre)}${i.agotada?' · agotada':''}</div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">Primero agrega prendas en la pestaña Prendas.</div>`;
+ $('selN').textContent=`${ITEMS.filter(esSel).length} prendas en el catálogo`}
+$('sel').addEventListener('click',e=>{const d=e.target.closest('[data-s]');if(!d)return;const i=ITEMS.find(x=>x.id===d.dataset.s);ponSel(i,!esSel(i));saveSel();renderSel()});
+const vis=()=>ITEMS.filter(i=>!$('sCat').value||(i.categoria||'Sin categoría')===$('sCat').value);
+$('sAll').onclick=()=>{vis().forEach(i=>ponSel(i,true));saveSel();renderSel()};
+$('sDisp').onclick=()=>{vis().forEach(i=>ponSel(i,!i.agotada));saveSel();renderSel()};
+$('sNone').onclick=()=>{vis().forEach(i=>ponSel(i,false));saveSel();renderSel()};
+$('sCat').oninput=renderSel;
+$('lays').addEventListener('click',e=>{const l=e.target.closest('[data-l]');if(!l)return;LAY=l.dataset.l;document.querySelectorAll('.lay').forEach(x=>x.classList.toggle('on',x===l))});
+const CO=JSON.parse(localStorage.getItem('mellow-catalogo')||'{}');
+['cTit','cSub'].forEach(id=>{$(id).value=CO[id]??(id==='cTit'?'Nueva colección':String(new Date().getFullYear()));});
+$('gen').onclick=()=>{
+ const L=ITEMS.filter(esSel);
+ if(!L.length)return toast('Elige al menos una prenda');
+ CO.cTit=$('cTit').value;CO.cSub=$('cSub').value;localStorage.setItem('mellow-catalogo',JSON.stringify(CO));
+ if($('oGrp').checked){const cs=catsList();const ix=c=>{const k=cs.indexOf(c);return k<0?999:k};L.sort((a,b)=>ix(a.categoria)-ix(b.categoria)||(a.categoria||'').localeCompare(b.categoria||'')||a.nombre.localeCompare(b.nombre))}
+ imprimir({tipo:'catalogo',items:L,lay:LAY,tit:$('cTit').value.trim(),sub:$('cSub').value.trim(),port:$('oPort').checked,prec:$('oPrec').checked,tal:$('oTal').checked,grp:$('oGrp').checked,cont:$('oCont').checked});
+};
+
+/* ---------- PDF ---------- */
+function ficha(it){imprimir({tipo:'ficha',items:[it],prec:true,tal:true})}
+async function fotoData(id){const f=await dbGet('fotos',id);return f?toData(f.blob):''}
+const waNum=()=>{const d=String(A.wa||'').replace(/\D/g,'');return d?(d.length===8?'591'+d:d):''};
+async function imprimir(o){
+ const w=window.open('','_blank');
+ if(!w)return toast('Permite las ventanas emergentes para ver el PDF');
+ w.document.write('<p style="font:16px sans-serif;padding:40px;color:#857a70">Preparando el catálogo…</p>');
+ const need=new Set();o.items.forEach(i=>(o.tipo==='ficha'?i.fotos.slice(0,4):i.fotos.slice(0,1)).forEach(f=>need.add(f)));
+ let portada=null;if(o.tipo==='catalogo'&&o.port){const d=o.items.find(i=>i.destacada&&i.fotos.length)||o.items.find(i=>i.fotos.length);if(d){portada=d.fotos[0];need.add(portada)}}
+ const IMG={};for(const id of need)IMG[id]=await fotoData(id);
+ w.document.open();w.document.write(pdfHTML(o,IMG,portada));w.document.close();
+}
+function pdfHTML(o,IMG,portada){
+ const M=esc(A.marca||'Mellow'),wa=waNum();
+ const priceH=i=>o.prec?`<div class="pp">${money(i.precio)}${Number(i.antes)>Number(i.precio)?`<s>${money(i.antes)}</s>`:''}</div>`:'';
+ const det=i=>{if(!o.tal)return '';let h='';if(i.tallas?.length)h+=`<div class="dl"><span>Tallas</span><div class="tl">${i.tallas.map(t=>`<b>${esc(t)}</b>`).join('')}</div></div>`;if(i.colores)h+=`<div class="dl"><span>Color</span><p>${esc(i.colores)}</p></div>`;if(i.material)h+=`<div class="dl"><span>Material</span><p>${esc(i.material)}</p></div>`;return h};
+ const img=(id,cls='')=>id&&IMG[id]?`<img class="${cls}" src="${IMG[id]}" alt="">`:`<div class="noimg ${cls}">${M}</div>`;
+ const ago=i=>i.agotada?'<span class="ag">Agotada</span>':'';
+ let pg=0;const pages=[];
+ const foot=()=>`<div class="ft"><span>${M}</span><span>${++pg}</span></div>`;
+ const topb=(t)=>`<div class="tb"><span class="wm">${M}</span><span>${esc(t||'')}</span></div>`;
+ const pedido=(wa||A.ig)?`<div class="ped">Pedidos${wa?` por WhatsApp <b>${esc(A.wa)}</b>`:''}${A.ig?` · @${esc(A.ig.replace(/^@/,''))}`:''}</div>`:'';
+ if(o.tipo==='ficha'){
+  const i=o.items[0],ex=i.fotos.slice(1,4);
+  pages.push(`<section class="pg ed"><div class="edimg">${img(i.fotos[0])}${ago(i)}</div><div class="edtx">${topb(i.codigo)}<div class="mid"><span class="k">${esc(i.categoria||'')}</span><h2>${esc(i.nombre)}</h2><i class="ln"></i>${priceH(i)}${i.desc?`<p class="ds">${esc(i.desc)}</p>`:''}${det(i)}${ex.length?`<div class="ex">${ex.map(f=>img(f)).join('')}</div>`:''}</div><div>${pedido}<div class="ft"><span>${M}</span><span>${esc(i.codigo)}</span></div></div></div></section>`);
+ }else{
+  if(o.port){const cnt=o.items.length;pages.push(`<section class="pg cv"><div class="cvm">${M}</div>${A.frase?`<div class="cvf">${esc(A.frase)}</div>`:''}<div class="arch">${portada?img(portada):'<div class="noimg"></div>'}</div><div class="cvt"><i>${esc(o.tit||'Catálogo')}</i>${o.sub?`<span>${esc(o.sub)}</span>`:''}</div><div class="cvb">${cnt} ${cnt===1?'prenda':'prendas'}${A.ciu?' · '+esc(A.ciu):''}</div></section>`)}
+  const groups=[];if(false){o.items.forEach(i=>{const c=i.categoria||'';let g=groups[groups.length-1];if(!g||g.c!==c)groups.push(g={c,L:[]});g.L.push(i)})}else groups.push({c:'',L:o.items});
+  for(const g of groups){
+   if(false){pages.push(`<section class="pg sec"><span class="k">${M}</span><h1>${esc(g.c||'Otras prendas')}</h1><i class="ln"></i><span class="k">${g.L.length} ${g.L.length===1?'prenda':'prendas'}</span></section>`);pg++}
+   if(o.lay==='1'){for(const i of g.L)pages.push(`<section class="pg ed"><div class="edimg">${img(i.fotos[0])}${ago(i)}</div><div class="edtx">${topb(o.tit)}<div class="mid"><span class="k">${esc(i.categoria||'')}</span><h2>${esc(i.nombre)}</h2><i class="ln"></i>${priceH(i)}${i.desc?`<p class="ds">${esc(i.desc)}</p>`:''}${det(i)}<p class="cd">Ref. ${esc(i.codigo)}</p></div><div>${pedido}${foot()}</div></div></section>`)}
+   else if(o.lay==='2'){for(let k=0;k<g.L.length;k+=2){const P=g.L.slice(k,k+2);pages.push(`<section class="pg duo">${topb(o.tit)}${P.map((i,j)=>`<div class="dr${j%2?' rv':''}"><div class="dimg">${img(i.fotos[0])}${ago(i)}</div><div class="dtx"><span class="k">${esc(i.categoria||'')}</span><h3>${esc(i.nombre)}</h3><i class="ln"></i>${priceH(i)}${i.desc?`<p class="ds">${esc(i.desc)}</p>`:''}${det(i)}<p class="cd">Ref. ${esc(i.codigo)}</p></div></div>`).join('')}${foot()}</section>`)}}
+   else{for(let k=0;k<g.L.length;k+=4){const P=g.L.slice(k,k+4);pages.push(`<section class="pg gal">${topb(o.tit)}<div class="gg">${P.map(i=>`<div class="gi"><div class="gimg">${img(i.fotos[0])}${ago(i)}</div><div class="gt"><div><h4>${esc(i.nombre)}</h4><span class="gc">${esc(i.codigo)}${o.tal&&i.tallas?.length?' · '+esc(i.tallas.join(' · ')):''}</span></div>${o.prec?`<b>${money(i.precio)}${Number(i.antes)>Number(i.precio)?`<s>${money(i.antes)}</s>`:''}</b>`:''}</div></div>`).join('')}</div>${foot()}</section>`)}}
+  }
+  if(o.cont)pages.push(`<section class="pg bk"><div class="bkm">${M}</div>${A.frase?`<p class="bkf">${esc(A.frase)}</p>`:''}<i class="ln"></i><h3>Haz tu pedido</h3><div class="bkc">${A.wa?`<div><span>WhatsApp</span>${wa?`<a href="https://wa.me/${wa}">${esc(A.wa)}</a>`:esc(A.wa)}</div>`:''}${A.ig?`<div><span>Instagram</span><a href="https://instagram.com/${esc(A.ig.replace(/^@/,''))}">@${esc(A.ig.replace(/^@/,''))}</a></div>`:''}${A.ciu?`<div><span>Ciudad</span>${esc(A.ciu)}</div>`:''}</div>${A.nota?`<p class="bkn">${esc(A.nota)}</p>`:''}</section>`);
+ }
+ const title=o.tipo==='ficha'?`${A.marca||'Mellow'} - ${o.items[0].codigo} ${o.items[0].nombre}`:`${A.marca||'Mellow'} - ${o.tit||'Catálogo'}${o.sub?' '+o.sub:''}`;
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#d9d2c9;font:300 10pt/1.55 Jost,system-ui,sans-serif;color:#2b2622}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;background:#2b2622;color:#efe7dc;font:400 14px Jost,sans-serif}
+.bar button{background:#f3ece3;color:#2b2622;border:0;border-radius:99px;padding:9px 20px;font:500 14px Jost,sans-serif;cursor:pointer}
+.pg{width:210mm;height:297mm;margin:10mm auto;position:relative;overflow:hidden;background:#fbf8f4;page-break-after:always;break-after:page;box-shadow:0 6px 30px rgba(0,0,0,.18)}
+.pg:last-child{page-break-after:auto;break-after:auto}
+@media print{body{background:none}.bar{display:none}.pg{margin:0;box-shadow:none}}
+@media screen and (max-width:820px){.pg{zoom:.45}}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.noimg{width:100%;height:100%;background:#ece4da;display:grid;place-items:center;font:italic 400 22pt "Cormorant Garamond",serif;color:#b3a594;letter-spacing:.3em;text-transform:uppercase}
+.k{font:500 7.5pt Jost,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#8a7560}
+.ln{display:block;width:22mm;height:0;border-top:.6pt solid #8a7560;margin:5mm 0}
+h1,h2,h3,h4{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0;color:#2b2622}
+.pp{font:500 19pt "Cormorant Garamond",serif;margin-bottom:4mm}
+.pp s{font-size:12pt;color:#9a8f84;margin-left:3mm;font-weight:400}
+.ds{margin:0 0 5mm;color:#5e554d;max-width:70mm}
+.dl{display:grid;grid-template-columns:20mm 1fr;align-items:center;gap:3mm;padding:2.3mm 0;border-top:.5pt solid #e3d9cd;max-width:74mm}
+.dl span{font:500 7pt Jost,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#8a7560}
+.dl p{margin:0}
+.tl{display:flex;flex-wrap:wrap;gap:1.5mm}
+.tl b{font-weight:400;border:.6pt solid #cbbca9;min-width:7.5mm;padding:.6mm 1.6mm;text-align:center;font-size:8.5pt}
+.cd{margin:5mm 0 0;font-size:7.5pt;letter-spacing:.2em;color:#9a8f84;text-transform:uppercase}
+.ag{position:absolute;top:8mm;left:8mm;background:rgba(43,38,34,.86);color:#fbf8f4;font:500 7.5pt Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;padding:2mm 4mm}
+.tb{display:flex;justify-content:space-between;align-items:center;font:400 7.5pt Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#8a7560}
+.wm{font:500 11pt "Cormorant Garamond",serif;letter-spacing:.45em;color:#2b2622}
+.ft{display:flex;justify-content:space-between;font:400 7pt Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#9a8f84;border-top:.5pt solid #e3d9cd;padding-top:3mm}
+.ped{font-size:8.5pt;color:#5e554d;margin-bottom:5mm;letter-spacing:.04em}
+.ped b{font-weight:500;color:#2b2622}
+/* portada */
+.cv{display:flex;flex-direction:column;align-items:center;padding:20mm 0 16mm;background:#f4eee6}
+.cvm{font:500 34pt/1 "Cormorant Garamond",serif;letter-spacing:.55em;text-transform:uppercase;padding-left:.55em}
+.cvf{font:italic 400 12pt "Cormorant Garamond",serif;color:#6f5d4b;margin-top:4mm}
+.arch{width:118mm;height:158mm;margin:13mm 0 10mm;border-radius:59mm 59mm 0 0;overflow:hidden;background:#e7ddd1;outline:.6pt solid #cbbca9;outline-offset:3mm}
+.cvt{text-align:center}
+.cvt i{display:block;font:italic 400 30pt/1.05 "Cormorant Garamond",serif}
+.cvt span{display:block;margin-top:3mm;font:400 9pt Jost,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:#8a7560;padding-left:.5em}
+.cvb{margin-top:auto;font:400 7.5pt Jost,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#9a8f84}
+/* separador */
+.sec{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#efe7dc;text-align:center}
+.sec h1{font:italic 400 44pt/1.05 "Cormorant Garamond",serif;margin-top:6mm}
+.sec .ln{margin:7mm auto}
+/* editorial */
+.ed{display:grid;grid-template-columns:118mm 1fr}
+.edimg{position:relative;height:297mm;background:#ece4da}
+.edtx{display:flex;flex-direction:column;justify-content:space-between;padding:16mm 12mm 12mm 12mm}
+.ed h2{font-size:27pt;line-height:1.05;margin-top:3mm}
+.ex{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin-top:6mm}
+.ex img,.ex .noimg{aspect-ratio:3/4;height:auto}
+/* duo */
+.duo{padding:14mm 14mm 12mm;display:flex;flex-direction:column;gap:6mm}
+.dr{flex:1;display:grid;grid-template-columns:86mm 1fr;gap:10mm;min-height:0}
+.dr.rv{grid-template-columns:1fr 86mm}.dr.rv .dimg{order:2}
+.dimg{position:relative;height:118mm;background:#ece4da}
+.dtx{align-self:center}
+.duo h3{font-size:22pt;line-height:1.05;margin-top:2.5mm}
+.duo .ln{margin:4mm 0}
+.duo .cd{margin-top:3mm}
+/* galeria */
+.gal{padding:14mm 14mm 12mm;display:flex;flex-direction:column;gap:7mm}
+.gg{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8mm 8mm}
+.gi{display:flex;flex-direction:column;min-height:0}
+.gimg{position:relative;flex:1;min-height:0;background:#ece4da}
+.gimg .ag{top:4mm;left:4mm}
+.gt{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm;padding-top:3mm}
+.gt h4{font-size:14pt;line-height:1.1}
+.gc{font-size:7pt;letter-spacing:.18em;text-transform:uppercase;color:#9a8f84}
+.gt b{font:500 13pt "Cormorant Garamond",serif;white-space:nowrap;text-align:right}
+.gt b s{display:block;font-size:9.5pt;color:#9a8f84;font-weight:400}
+/* contraportada */
+.bk{background:#2b2622;color:#efe7dc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30mm}
+.bkm{font:500 30pt/1 "Cormorant Garamond",serif;letter-spacing:.55em;text-transform:uppercase;padding-left:.55em}
+.bkf{font:italic 400 13pt "Cormorant Garamond",serif;color:#cdbfae;margin:4mm 0 0}
+.bk .ln{border-color:#8a7560;margin:12mm auto}
+.bk h3{color:#efe7dc;font:italic 400 26pt "Cormorant Garamond",serif;margin-bottom:9mm}
+.bkc{display:flex;flex-direction:column;gap:6mm;font:400 13pt Jost,sans-serif}
+.bkc span{display:block;font:500 7pt Jost,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#a8957f;margin-bottom:1mm}
+.bkc a{color:#efe7dc;text-decoration:none}
+.bkn{margin-top:16mm;font-size:8pt;color:#a8957f;letter-spacing:.06em}
+</style></head><body>
+<div class="bar"><span>Vista previa · ${pages.length} ${pages.length===1?'hoja':'hojas'}</span><button onclick="print()">Guardar como PDF</button></div>
+${pages.join('\n')}
+<script>
+(function(){var imgs=[].slice.call(document.images);var ps=imgs.map(function(i){return i.complete?Promise.resolve():new Promise(function(r){i.onload=i.onerror=r})});ps.push(document.fonts?document.fonts.ready:Promise.resolve());Promise.race([Promise.all(ps),new Promise(function(r){setTimeout(r,4000)})]).then(function(){setTimeout(function(){print()},300)})})();
+<\/script></body></html>`;
+}
+
+/* ---------- ajustes y respaldo ---------- */
+async function renderAj(){$('aMarca').value=A.marca;$('aFrase').value=A.frase;$('aWa').value=A.wa;$('aIg').value=A.ig;$('aCiu').value=A.ciu;$('aMon').value=A.mon;$('aNota').value=A.nota;$('aCats').value=A.cats;
+ if(navigator.storage?.estimate){const e=await navigator.storage.estimate();const p=e.quota?Math.min(100,e.usage/e.quota*100):0;$('mBar').style.width=Math.max(p,1)+'%';$('mTxt').textContent=`Usado: ${(e.usage/1048576).toFixed(1)} MB de ${(e.quota/1048576/1024).toFixed(1)} GB disponibles en este navegador.`}}
+$('aGuardar').onclick=()=>{A.marca=$('aMarca').value.trim()||'Mellow';A.frase=$('aFrase').value.trim();A.wa=$('aWa').value.trim();A.ig=$('aIg').value.trim().replace(/^@/,'');A.ciu=$('aCiu').value.trim();A.mon=$('aMon').value.trim();A.nota=$('aNota').value.trim();saveA();fillCats();toast('Ajustes guardados')};
+$('aCatsG').onclick=()=>{A.cats=$('aCats').value.split(',').map(x=>x.trim()).filter(Boolean).join(', ');saveA();fillCats();toast('Categorías guardadas')};
+$('bExp').onclick=async()=>{toast('Preparando respaldo…');const fotos=[];for(const f of await dbAll('fotos'))fotos.push({id:f.id,blob:await toData(f.blob),thumb:f.thumb?await toData(f.thumb):''});
+ const data={app:'mellow',v:1,fecha:new Date().toISOString(),ajustes:A,items:ITEMS,fotos};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`mellow-respaldo-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Respaldo descargado')};
+$('bImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{return toast('El archivo no es un respaldo válido')}
+ if(d.app!=='mellow'||!Array.isArray(d.items))return toast('Este archivo no es un respaldo de Mellow');
+ if(!confirm(`Se reemplazarán tus prendas actuales por las ${d.items.length} del respaldo. ¿Continuar?`))return;
+ toast('Restaurando…');await dbClear('items');await dbClear('fotos');THUMB.forEach(u=>URL.revokeObjectURL(u));THUMB.clear();
+ for(const x of d.fotos||[])await dbPut('fotos',{id:x.id,blob:await fromData(x.blob),thumb:x.thumb?await fromData(x.thumb):null});
+ for(const it of d.items)await dbPut('items',it);
+ if(d.ajustes){A=Object.assign({},DEF,d.ajustes);saveA()}
+ ITEMS=await dbAll('items');FUERA.clear();AGOT.clear();saveSel();renderAj();renderLista();toast('Respaldo restaurado')};
+
+/* ---------- inicio ---------- */
+(async()=>{
+ try{DB=await openDB();ITEMS=await dbAll('items')}catch(e){document.querySelector('main').innerHTML='<div class="empty"><h3>No se pudo abrir el almacenamiento</h3><p>Abre la página en Chrome, Edge o Safari sin modo incógnito.</p></div>';return}
+ navigator.storage?.persist?.();
+ go();renderLista();
+})();
+</script>
+</body>
+</html>
