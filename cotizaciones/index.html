@@ -120,9 +120,9 @@ label>input,label>select,label>textarea{margin-top:4px}
 .lk b{font-size:18px}.lk span{color:var(--mut);font-size:14.5px}.lk small{color:var(--sl);font-size:13px;margin-top:6px;word-break:break-all}
 .lk.cli{border-top-color:#c0392b}
 .cfigs{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}.cfigs div{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:12px 18px;min-width:160px}.cfigs b{display:block;font-size:28px;line-height:1.1}.cfigs span{color:var(--mut);font-size:14px}
-.cver{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}.cver input{max-width:240px;text-transform:uppercase}
+.cver{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}.cver input{max-width:240px;text-transform:uppercase}.cver select{width:auto;max-width:260px}.cver button,.cver select,.cver input{flex:0 0 auto}
 .cmsg{font-size:14px}.cmsg.ok{color:var(--g)}.cmsg.bad{color:var(--red)}.ccode{font-family:Consolas,'Courier New',monospace;font-weight:700;letter-spacing:.5px}
-#cupones tbody tr[data-id]{cursor:pointer}
+#cupones tbody tr[data-id]{cursor:pointer}.cact{white-space:nowrap;text-align:right}.cact button{margin-left:6px;padding:4px 10px;font-size:13px}#cNuevoF label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .cnote{background:var(--pan);padding:10px 14px;font-size:14px;margin:0 0 18px}.cnote[hidden]{display:none}
 .lgrp{margin:30px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
 @media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0;padding-left:0}.calc,.g3{grid-template-columns:minmax(0,1fr)}}
@@ -148,7 +148,7 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="figs" id="figs"></div>
   <div class="pipe"><div class="ribbon" id="ribbon" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
   </div>
-  <div id="cupHead" hidden><h1>Cupones de descuento</h1><p class="sub">Cupones de Navidad: 10% en un producto, válidos hasta el 31 de diciembre de 2027. El estado se actualiza solo según las cotizaciones donde se usan.</p></div>
+  <div id="cupHead" hidden><h1>Cupones de descuento</h1><p class="sub">Crea cupones, descarga su PDF y sigue cuáles están pendientes y cuáles se usaron. El estado se actualiza solo según las cotizaciones donde se usan.</p></div>
   <div id="sisHead" hidden><h1>Mis páginas</h1><p class="sub">Accesos directos a todos los sistemas y páginas de Power Logic Solutions. Se abren en una pestaña nueva.</p></div>
 </div></header>
 <section class="band" id="sistemas" hidden><div class="wrap">
@@ -172,8 +172,16 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="cfigs" id="cFigs"></div>
   <details class="cnote" id="cCarga" hidden><summary style="cursor:pointer"><b>Faltan <span id="cFalta"></span> códigos por mostrar.</b> Pégalos una sola vez y se guardan con tus proyectos (solo los ve quien inicia sesión).</summary>
     <form id="cCargaF" style="margin-top:10px"><textarea id="cCargaT" rows="4" style="width:100%" placeholder="Pega aquí los códigos, por ejemplo desde tu lista de control"></textarea><button type="submit" id="cCargaB" style="margin-top:8px">Guardar códigos</button></form></details>
-  <form class="cver" id="cVer"><input id="cVerQ" placeholder="NAV27-XXXX-XX" aria-label="Código a verificar" autocomplete="off"><button type="submit">Verificar código</button><span class="cmsg" id="cVerM"></span></form>
-  <table class="stack"><thead><tr><th>N°</th><th>Código</th><th>Estado</th><th>Cotización</th><th>Cliente</th><th>Fecha</th></tr></thead><tbody id="cRows"></tbody></table>
+  <details class="cnote" id="cNuevo"><summary style="cursor:pointer"><b>+ Crear cupones de descuento</b></summary>
+    <form id="cNuevoF" class="g" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:end">
+      <label>Campaña o motivo<input id="cNCamp" placeholder="Ej.: Aniversario 2027" maxlength="40"></label>
+      <label>Descuento %<input id="cNPct" type="number" min="1" max="100" step="0.5" value="10"></label>
+      <label>Válido hasta<input id="cNHasta" type="date"></label>
+      <label>Cantidad<input id="cNCant" type="number" min="1" max="50" value="1"></label>
+      <label>Aplica a<input id="cNAplica" value="un producto" maxlength="40"></label>
+      <button type="submit" class="pri">Crear y ver PDF</button></form></details>
+  <form class="cver" id="cVer"><input id="cVerQ" placeholder="Código del cupón" aria-label="Código a verificar" autocomplete="off"><button type="submit">Verificar código</button><span class="cmsg" id="cVerM"></span><span style="flex:1"></span><select id="cCamp" aria-label="Campaña"></select><button type="button" id="cPdfAll">PDF de pendientes</button></form>
+  <table class="stack"><thead><tr><th>Cupón</th><th>Estado</th><th>Cotización</th><th>Cliente</th><th>Fecha</th><th></th></tr></thead><tbody id="cRows"></tbody></table>
   <p class="small" style="margin-top:12px">Para usar un cupón: abre la cotización, escribe el código en “Cupón de descuento” y elige si se usará o si ya se usó. Al marcar el proyecto como Pagado, el cupón pasa a Usado. Los códigos se guardan junto a tus proyectos: solo los ve quien inicia sesión.</p>
 </div></section>
 <main class="band"><div class="wrap">
@@ -247,7 +255,7 @@ label>input,label>select,label>textarea{margin-top:4px}
     </fieldset>
 
     <fieldset><legend>Cupón de descuento</legend><div class="g">
-      <label>Código del cupón<input id="cupCod" placeholder="NAV27-XXXX-XX" style="text-transform:uppercase" autocomplete="off"></label>
+      <label>Código del cupón<input id="cupCod" placeholder="Ej.: NAV27-XXXX-XX" style="text-transform:uppercase" autocomplete="off"></label>
       <label>Estado del cupón<select id="cupEst"><option value="reservado">Se usará en esta cotización</option><option value="usado">Usado</option></select></label>
     </div><p class="small" id="cupMsg">Opcional. Si el cliente tiene un cupón, escribe aquí su código.</p><button type="button" id="cupApl" hidden>Aplicar 10% de descuento</button></fieldset>
 
@@ -333,7 +341,7 @@ const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=
 
 /* ---------- storage ---------- */
 const LS='pls-proyectos-v1';
-function loadLocal(){try{P=JSON.parse(localStorage.getItem(LS)||'[]')}catch{P=[]}try{CUPC=JSON.parse(localStorage.getItem('pls-cupones')||'{}')}catch{}render()}
+function loadLocal(){try{P=JSON.parse(localStorage.getItem(LS)||'[]')}catch{P=[]}cupLocal();render()}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(P))}catch{}}
 async function persist(p){
   if(sb){p.por=me?.email||'';const{error}=await sb.from('proyectos').upsert({id:p.id,data:p,updated_at:new Date().toISOString()});if(error)throw error;const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;render();return}
@@ -517,44 +525,93 @@ $('borrar').onclick=()=>{$('conf').style.display='flex'};
 $('no').onclick=()=>{$('conf').style.display='none'};
 $('sí').onclick=async()=>{try{await remove(cur.id);toast('Proyecto eliminado');closeP()}catch(err){toast('No se pudo eliminar')}};
 
-/* ---------- cupones (solo huellas PBKDF2, nunca los códigos) ---------- */
-const CUP={h:['e7c31dbcbc68fffe2ca2b9d71e36c24f','eb86f648196c7093a79a581a36451697','45ab041a553dc3c6936fa6cae29dc83e','bff6b8aaf77b9d3750b2793ca0276d66','2ccb09f44c3980a64bb31e96bed88108','5bee7aefe5e6b1a0f2959b5c752cfb09','1b733fb611b15cdf8b1bab34630459f1','fd9a9d497d78b620956baa60ff151f1c','6026290ec7da07308e0389132d3e26d5','fedfda3b9979fb5690087bffa0820b04'],sal:'pls-cupones-2027',it:200000,hasta:'2027-12-31'};
+/* ---------- cupones: los de Navidad se validan por huella PBKDF2; los códigos y los cupones creados se guardan con los proyectos (protegidos), nunca en esta página ---------- */
+const CUP={h:['e7c31dbcbc68fffe2ca2b9d71e36c24f','eb86f648196c7093a79a581a36451697','45ab041a553dc3c6936fa6cae29dc83e','bff6b8aaf77b9d3750b2793ca0276d66','2ccb09f44c3980a64bb31e96bed88108','5bee7aefe5e6b1a0f2959b5c752cfb09','1b733fb611b15cdf8b1bab34630459f1','fd9a9d497d78b620956baa60ff151f1c','6026290ec7da07308e0389132d3e26d5','fedfda3b9979fb5690087bffa0820b04'],sal:'pls-cupones-2027',it:200000};
+const NAV={camp:'Navidad 2027',pct:10,hasta:'2027-12-31',aplica:'un producto'};
 const cupNorm=v=>{const t=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return t.length===11?t.slice(0,5)+'-'+t.slice(5,9)+'-'+t.slice(9):String(v||'').trim().toUpperCase()};
 const cupMemo={};
-/* los códigos se guardan con los proyectos (protegidos por inicio de sesión), nunca en esta página */
-var CUPC={};const CUPID='__cupones';
-function cupSplit(L){const k=L.find(x=>x&&x.id===CUPID);if(k)CUPC=k.codigos||{};return L.filter(x=>x&&x.id!==CUPID)}
-async function cupGuardar(){const o={id:CUPID,tipo:'cupones',codigos:CUPC,upd:Date.now()};
-  if(sb){const{error}=await sb.from('proyectos').upsert({id:CUPID,data:o,updated_at:new Date().toISOString()});if(error)throw error}else if(db)await db.doc('proyectos/'+CUPID).set(o);else localStorage.setItem('pls-cupones',JSON.stringify(CUPC))}
-async function cupAprender(n,code){if(!n||CUPC[n]===code)return;CUPC[n]=code;try{await cupGuardar()}catch(e){}renderCup()}
-async function cupNum(code){code=cupNorm(code);if(!code)return 0;if(!crypto.subtle){toast('Abre la página con https para validar cupones');return 0}if(code in cupMemo)return cupMemo[code];const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
+var CUPC={},CUPX=[];const CUPID='__cupones';
+function cupSplit(L){const k=L.find(x=>x&&x.id===CUPID);if(k){CUPC=k.codigos||{};CUPX=k.extra||[]}return L.filter(x=>x&&x.id!==CUPID)}
+function cupLocal(){try{const o=JSON.parse(localStorage.getItem('pls-cupones')||'{}');if(o.codigos){CUPC=o.codigos;CUPX=o.extra||[]}else CUPC=o}catch{}}
+async function cupGuardar(){const o={id:CUPID,tipo:'cupones',codigos:CUPC,extra:CUPX,upd:Date.now()};
+  if(sb){const{error}=await sb.from('proyectos').upsert({id:CUPID,data:o,updated_at:new Date().toISOString()});if(error)throw error}else if(db)await db.doc('proyectos/'+CUPID).set(o);else localStorage.setItem('pls-cupones',JSON.stringify({codigos:CUPC,extra:CUPX}))}
+async function cupAprender(k,code){if(typeof k!=='number'||CUPC[k]===code)return;CUPC[k]=code;try{await cupGuardar()}catch(e){}renderCup()}
+/* clave de un cupón: número 1..10 (Navidad) o el código (creados aquí) */
+async function cupNum(code){code=cupNorm(code);if(!code)return 0;if(CUPX.some(c=>c.codigo===code))return code;if(code in cupMemo)return cupMemo[code];
+  if(!crypto.subtle){toast('Abre la página con https para validar cupones');return 0}const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
   const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(CUP.sal),iterations:CUP.it},k,128);const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');return cupMemo[code]=CUP.h.indexOf(h)+1}
-const cupDe=n=>P.find(p=>p.cupon&&p.cupon.n===n&&p.estado!=='cancelado');
-function cupEstado(n){const p=cupDe(n);if(p)return p.cupon.estado==='usado'?['Usado','#1f7a4d',p]:['Se usará','#d98b00',p];return today()>CUP.hasta?['Vencido','#8a96a0',null]:['Pendiente','#7c9cc4',null]}
+function cupInfo(k){if(typeof k==='number')return{k,nav:true,codigo:CUPC[k]||'',camp:NAV.camp,pct:NAV.pct,hasta:NAV.hasta,aplica:NAV.aplica,nom:`Cupón ${k} de ${CUP.h.length}`};
+  const x=CUPX.find(c=>c.codigo===k)||{codigo:k,camp:'',pct:0,hasta:'',aplica:''};return{k,nav:false,codigo:x.codigo,camp:x.camp,pct:num(x.pct),hasta:x.hasta,aplica:x.aplica||'un producto',nom:x.camp||'Cupón'}}
+const cupKeys=()=>[...CUP.h.map((_,i)=>i+1),...CUPX.map(c=>c.codigo)];
+const cupDe=k=>P.find(p=>p.cupon&&p.cupon.n===k&&p.estado!=='cancelado');
+function cupEstado(k){const p=cupDe(k);if(p)return p.cupon.estado==='usado'?['Usado','#1f7a4d',p]:['Se usará','#d98b00',p];const i=cupInfo(k);return i.hasta&&today()>i.hasta?['Vencido','#8a96a0',null]:['Pendiente','#7c9cc4',null]}
+const fLarga=s=>s?new Date(s+'T12:00').toLocaleDateString('es-BO',{day:'numeric',month:'long',year:'numeric'}):'';
+let cFil='';
 window.renderCup=()=>renderCup();
-function renderCup(){if(!$('cRows'))return;const L=CUP.h.map((_,i)=>[i+1,...cupEstado(i+1)]),c=k=>L.filter(x=>x[1]===k).length,falta=CUP.h.filter((_,i)=>!CUPC[i+1]).length;$('cCarga').hidden=!falta;$('cFalta').textContent=falta;
+function renderCup(){if(!$('cRows'))return;const camps=[...new Set(cupKeys().map(k=>cupInfo(k).camp))];if(cFil&&!camps.includes(cFil))cFil='';
+  $('cCamp').innerHTML='<option value="">Todas las campañas</option>'+camps.map(c=>`<option${c===cFil?' selected':''}>${esc(c)}</option>`).join('');
+  const L=cupKeys().filter(k=>!cFil||cupInfo(k).camp===cFil).map(k=>[k,...cupEstado(k)]),c=t=>L.filter(x=>x[1]===t).length,falta=CUP.h.filter((_,i)=>!CUPC[i+1]).length;
+  $('cCarga').hidden=!falta;$('cFalta').textContent=falta;
   $('cFigs').innerHTML=[['Pendientes',c('Pendiente')],['Se usarán',c('Se usará')],['Usados',c('Usado')]].map(f=>`<div><b>${f[1]}</b><span>${f[0]}</span></div>`).join('')+(c('Vencido')?`<div><b>${c('Vencido')}</b><span>Vencidos</span></div>`:'');
-  $('cRows').innerHTML=L.map(([n,t,col,p])=>`<tr${p?` data-id="${esc(p.id)}" tabindex="0"`:''}><td>${n}</td><td>${(CUPC[n]||p)?`<span class="ccode">${esc(CUPC[n]||p.cupon.codigo)}</span>`:'<span class="small">Falta cargar</span>'}</td><td><span class="pill"><span class="dot" style="background:${col}"></span>${t}</span></td><td>${p?`<b>${esc(p.nombre)}</b><div class="small">${esc(p.folio||'')}</div>`:''}</td><td>${p?esc(p.cliente):''}</td><td>${p?esc(fdate(p.cupon.estado==='usado'?(p.cupon.fecha||p.fPago):p.fCot)):''}</td></tr>`).join('')}
-$('cRows').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)openP(P.find(p=>p.id===r.dataset.id))};
-$('cRows').onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-id]');if(r)openP(P.find(p=>p.id===r.dataset.id))}};
-$('cVer').onsubmit=async e=>{e.preventDefault();const m=$('cVerM'),c=$('cVerQ').value;if(!c.trim()){m.textContent='';return}m.className='cmsg';m.textContent='Verificando…';const n=await cupNum(c);
-  if(!n){m.className='cmsg bad';m.textContent='Código no válido.';return}cupAprender(n,cupNorm(c));const[t,,p]=cupEstado(n);
-  m.className='cmsg '+(t==='Pendiente'?'ok':'bad');m.textContent=`Cupón ${n} de ${CUP.h.length}: `+(t==='Pendiente'?'válido y sin usar.':t==='Vencido'?'vencido.':`${t.toLowerCase()} en “${p.nombre}”.`)};
+  $('cRows').innerHTML=L.map(([k,t,col,p])=>{const i=cupInfo(k),cod=i.codigo||(p&&p.cupon.codigo)||'';return `<tr${p?` data-id="${esc(p.id)}" tabindex="0"`:''}><td>${cod?`<span class="ccode">${esc(cod)}</span>`:'<span class="small">Falta cargar el código</span>'}<div class="small">${esc(i.camp)} · ${esc(i.pct)}% en ${esc(i.aplica)} · hasta ${esc(fdate(i.hasta))}</div></td><td><span class="pill"><span class="dot" style="background:${col}"></span>${t}</span></td><td>${p?`<b>${esc(p.nombre)}</b><div class="small">${esc(p.folio||'')}</div>`:''}</td><td>${p?esc(p.cliente):''}</td><td>${p?esc(fdate(p.cupon.estado==='usado'?(p.cupon.fecha||p.fPago):p.fCot)):''}</td>
+    <td class="cact">${cod?`<button type="button" class="sm" data-pdf="${esc(cod)}">PDF</button>`:''}${!i.nav&&!p?`<button type="button" class="sm ghost" data-quitar="${esc(k)}" style="color:var(--red)">Quitar</button>`:''}</td></tr>`}).join('');
+  $('cPdfAll').disabled=!L.some(([k,,,p])=>cupInfo(k).codigo||p)}
+$('cCamp').onchange=e=>{cFil=e.target.value;renderCup()};
+$('cRows').onclick=async e=>{const pb=e.target.closest('[data-pdf]'),qb=e.target.closest('[data-quitar]');
+  if(pb){const k=await cupNum(pb.dataset.pdf);cupPDF([{...cupInfo(k),codigo:pb.dataset.pdf}]);return}
+  if(qb){const k=qb.dataset.quitar;if(!confirm(`¿Quitar el cupón ${k}? Ya no se podrá usar.`))return;CUPX=CUPX.filter(c=>c.codigo!==k);try{await cupGuardar();toast('Cupón quitado')}catch(err){toast('No se pudo guardar: '+(err?.message||err))}renderCup();return}
+  const r=e.target.closest('tr[data-id]');if(r)openP(P.find(p=>p.id===r.dataset.id))};
+$('cRows').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('tr[data-id]'))openP(P.find(p=>p.id===e.target.dataset.id))};
+$('cPdfAll').onclick=()=>{const L=cupKeys().filter(k=>!cFil||cupInfo(k).camp===cFil).map(k=>{const i=cupInfo(k),p=cupDe(k);return{...i,codigo:i.codigo||(p?p.cupon.codigo:'')}}).filter(i=>i.codigo&&cupEstado(i.k)[0]==='Pendiente');
+  if(!L.length){toast('No hay cupones pendientes con código para imprimir');return}cupPDF(L)};
+$('cVer').onsubmit=async e=>{e.preventDefault();const m=$('cVerM'),c=$('cVerQ').value;if(!c.trim()){m.textContent='';return}m.className='cmsg';m.textContent='Verificando…';const k=await cupNum(c);
+  if(!k){m.className='cmsg bad';m.textContent='Código no válido.';return}cupAprender(k,cupNorm(c));const[t,,p]=cupEstado(k),i=cupInfo(k);
+  m.className='cmsg '+(t==='Pendiente'?'ok':'bad');m.textContent=`${i.nav?i.nom+' · ':'Cupón '}${i.camp}, ${i.pct}%: `+(t==='Pendiente'?'válido y sin usar.':t==='Vencido'?'vencido.':`${t.toLowerCase()} en “${p.nombre}”.`)};
+/* crear cupones */
+$('cNHasta').value=(new Date().getFullYear()+1)+'-12-31';
+$('cNuevoF').onsubmit=async e=>{e.preventDefault();const camp=$('cNCamp').value.trim()||'Promoción',pct=num($('cNPct').value),hasta=$('cNHasta').value,n=Math.min(50,Math.max(1,Math.round(num($('cNCant').value)))),aplica=$('cNAplica').value.trim()||'un producto';
+  if(!(pct>0&&pct<=100)){toast('Escribe un descuento entre 1 y 100%');return}if(!hasta||hasta<today()){toast('Elige una fecha de vencimiento futura');return}
+  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',pre='PLS'+hasta.slice(2,4),ya=new Set(CUPX.map(c=>c.codigo)),nuevos=[];
+  while(nuevos.length<n){const r=crypto.getRandomValues(new Uint8Array(6)),s=[...r].map(x=>A[x%A.length]).join(''),cod=pre+'-'+s.slice(0,4)+'-'+s.slice(4);if(!ya.has(cod)){ya.add(cod);nuevos.push({codigo:cod,camp,pct,hasta,aplica,creado:today()})}}
+  CUPX=[...CUPX,...nuevos];try{await cupGuardar()}catch(err){CUPX=CUPX.slice(0,-n);toast('No se pudo guardar: '+(err?.message||err));return}
+  cFil=camp;renderCup();$('cNuevo').open=false;toast(`${n} cupón${n>1?'es':''} creado${n>1?'s':''}`);
+  if(confirm(`Se crearon ${n} cupón${n>1?'es':''} de ${pct}% (${camp}). ¿Abrir el PDF para imprimir o guardar?`))cupPDF(nuevos.map(x=>cupInfo(x.codigo)))};
+/* PDF: se abre una hoja lista para imprimir o "Guardar como PDF" */
+function cupPDF(L){const w=open('','_blank');if(!w){toast('Permite las ventanas emergentes para generar el PDF');return}
+  const logo=document.querySelector('.brand svg').outerHTML.replace('<svg','<svg style="height:8mm;width:auto"');
+  const one=(i,x)=>`<div class="cup"><div class="l"><div class="tag">${esc(i.nav?'Cupón de Navidad':(i.camp||'Cupón de descuento'))}</div><div class="pct">${esc(String(i.pct).replace('.',','))}<span>%</span></div><div class="dto">de descuento</div><div class="sub">en ${esc(i.aplica)} de<br>Power Logic Solutions</div></div>
+   <div class="r"><div class="top"><div class="lg">${logo}<b>POWER LOGIC<small>SOLUTIONS</small></b></div><div class="n">${i.nav?esc(i.nom):''}</div></div>
+   <h2>${i.nav?'¡Feliz Navidad y próspero 2027!':'Un descuento especial para ti'}</h2><p class="msg">Gracias por confiar en nosotros. Este cupón te da <b>${esc(String(i.pct).replace('.',','))}% de descuento</b> en ${esc(i.aplica)}: el sistema o página web que elijas.</p>
+   <div class="code"><small>Código de canje</small><b>${esc(i.codigo)}</b></div>
+   <ul><li>Válido hasta el <b>${esc(fLarga(i.hasta))}</b>.</li><li>Un solo uso. No se acumula con otras promociones.</li><li>Canjéalo por WhatsApp al <b>73790000</b> indicando el código.</li></ul></div></div>`;
+  const pages=[];for(let i=0;i<L.length;i+=3)pages.push(`<div class="sheet">${L.slice(i,i+3).map(one).join('<div class="cut"><span>✂ cortar aquí</span></div>')}</div>`);
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cupones Power Logic Solutions</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1d2b25;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{width:210mm;height:297mm;padding:9mm 10mm;display:flex;flex-direction:column;gap:7mm;page-break-after:always}.sheet:last-child{page-break-after:auto}
+.cup{width:190mm;height:84mm;display:flex;border:1px solid #0d8a6a;border-radius:4mm;overflow:hidden;background:#fff}
+.l{width:66mm;background:linear-gradient(160deg,#0f9a76,#0a6b52);color:#fff;padding:9mm 7mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.tag{align-self:center;background:#c62828;color:#fff;font-size:9pt;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:1.2mm 3mm;border-radius:10mm;margin-bottom:2mm}
+.pct{font-size:56pt;font-weight:800;line-height:1}.pct span{font-size:30pt}.dto{font-size:14pt;font-weight:700;text-transform:uppercase;letter-spacing:1px}.sub{font-size:9.5pt;margin-top:2mm}
+.r{flex:1;padding:6mm 8mm 5mm 10mm;display:flex;flex-direction:column}.top{display:flex;align-items:center;justify-content:space-between}.lg{display:flex;align-items:center;gap:2.5mm}.lg b{font-style:italic;font-weight:800;font-size:11pt;line-height:1;color:#0f2a22}.lg small{display:block;font-size:7.5pt}.n{font-size:8.5pt;color:#6b7a73}
+h2{margin:3mm 0 1.5mm;font-size:15pt;color:#c62828}.msg{margin:0 0 3mm;font-size:10pt;line-height:1.35}
+.code{border:1.5px dashed #0d8a6a;background:#eef8f4;border-radius:2mm;padding:2mm 4mm;display:flex;align-items:center;justify-content:space-between}.code small{font-size:8.5pt;color:#4b5a53;text-transform:uppercase;letter-spacing:.6px}.code b{font-family:Consolas,"Courier New",monospace;font-size:17pt;letter-spacing:1.5px;color:#0a6b52}
+ul{margin:3mm 0 0;padding-left:4.5mm;font-size:8.6pt;line-height:1.4;color:#33443c}.cut{border-top:1px dashed #9aa;position:relative;margin:0 -4mm}.cut span{position:absolute;left:50%;top:-2.6mm;transform:translateX(-50%);background:#fff;padding:0 2mm;font-size:8pt;color:#889}
+@media screen{body{background:#e8ecea}.sheet{background:#fff;margin:10px auto;box-shadow:0 1px 6px rgba(0,0,0,.15)}}</style></head><body>${pages.join('')}<script>addEventListener('load',()=>setTimeout(()=>print(),350))<\/script></body></html>`);w.document.close()}
 async function cupCheck(){const m=$('cupMsg'),c=$('cupCod').value;$('cupApl').hidden=true;if(!c.trim()){m.style.color='';m.textContent='Opcional. Si el cliente tiene un cupón, escribe aquí su código.';return null}
-  m.style.color='';m.textContent='Verificando código…';const n=await cupNum(c);if(cupNorm($('cupCod').value)!==cupNorm(c))return null;
-  if(!n){m.style.color='var(--red)';m.textContent='Código no válido.';return false}const o=cupDe(n);
+  m.style.color='';m.textContent='Verificando código…';const k=await cupNum(c);if(cupNorm($('cupCod').value)!==cupNorm(c))return null;
+  if(!k){m.style.color='var(--red)';m.textContent='Código no válido.';return false}const o=cupDe(k),i=cupInfo(k);
   if(o&&o.id!==cur?.id){m.style.color='var(--red)';m.textContent=`Este cupón ya está en “${o.nombre}” (${o.cupon.estado==='usado'?'usado':'se usará'}).`;return false}
-  if(today()>CUP.hasta&&!(cur?.cupon?.n===n)){m.style.color='var(--red)';m.textContent='Este cupón venció el 31 de diciembre de 2027.';return false}
-  m.style.color='var(--g)';m.textContent=`Cupón ${n} de ${CUP.h.length} válido: 10% de descuento en un producto.`+(document.querySelector('[name=modo]:checked')?.value==='ret'?' Aplica el 10% al monto del producto.':'');
-  $('cupApl').hidden=document.querySelector('[name=modo]:checked')?.value==='ret'||num($('desc').value)===10;return n}
-async function cupRead(){const c=$('cupCod').value;if(!c.trim())return null;const n=await cupCheck();if(!n){toast('Revisa el código del cupón');$('cupCod').focus();return false}
-  cupAprender(n,cupNorm(c));const est=$('cupEst').value,prev=cur.cupon?.n===n?cur.cupon:null;return{n,codigo:cupNorm(c),estado:est,fecha:est==='usado'?(prev?.estado==='usado'&&prev.fecha?prev.fecha:today()):''}}
+  if(i.hasta&&today()>i.hasta&&!(cur?.cupon?.n===k)){m.style.color='var(--red)';m.textContent=`Este cupón venció el ${fLarga(i.hasta)}.`;return false}
+  const ret=document.querySelector('[name=modo]:checked')?.value==='ret';
+  m.style.color='var(--g)';m.textContent=`Cupón válido (${i.camp}): ${i.pct}% de descuento en ${i.aplica}.`+(ret?` Aplica el ${i.pct}% al monto del producto.`:'');
+  $('cupApl').textContent=`Aplicar ${i.pct}% de descuento`;$('cupApl').dataset.pct=i.pct;$('cupApl').hidden=ret||num($('desc').value)===i.pct;return k}
+async function cupRead(){const c=$('cupCod').value;if(!c.trim())return null;const k=await cupCheck();if(!k){toast('Revisa el código del cupón');$('cupCod').focus();return false}
+  cupAprender(k,cupNorm(c));const est=$('cupEst').value,prev=cur.cupon?.n===k?cur.cupon:null;return{n:k,codigo:cupNorm(c),pct:cupInfo(k).pct,estado:est,fecha:est==='usado'?(prev?.estado==='usado'&&prev.fecha?prev.fecha:today()):''}}
 $('cCargaF').onsubmit=async e=>{e.preventDefault();const T=($('cCargaT').value.toUpperCase().match(/NAV27[-\s]?[A-Z0-9]{4}[-\s]?[A-Z0-9]{2}/g)||[]);if(!T.length){toast('No encontré códigos NAV27 en el texto');return}
-  $('cCargaB').disabled=true;$('cCargaB').textContent='Verificando…';let ok=0,mal=0;for(const t of T){const c=cupNorm(t),n=await cupNum(c);if(n){CUPC[n]=c;ok++}else mal++}
+  $('cCargaB').disabled=true;$('cCargaB').textContent='Verificando…';let ok=0,mal=0;for(const t of T){const c=cupNorm(t),n=await cupNum(c);if(typeof n==='number'&&n){CUPC[n]=c;ok++}else mal++}
   try{await cupGuardar();toast(`${ok} código${ok===1?'':'s'} guardado${ok===1?'':'s'}`+(mal?` · ${mal} no válido${mal===1?'':'s'}`:''));$('cCargaT').value=''}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
   $('cCargaB').disabled=false;$('cCargaB').textContent='Guardar códigos';renderCup()};
 $('cupCod').addEventListener('change',cupCheck);$('cupCod').addEventListener('input',()=>{clearTimeout(cupCheck.t);cupCheck.t=setTimeout(cupCheck,500)});
-$('cupApl').onclick=()=>{$('desc').value=10;drawSum();$('cupApl').hidden=true;toast('Descuento de 10% aplicado')};
+$('cupApl').onclick=()=>{$('desc').value=$('cupApl').dataset.pct||10;drawSum();$('cupApl').hidden=true;toast('Descuento aplicado')};
 
 /* ---------- attachments ---------- */
 const AK={cot:['aCot','application/pdf,image/*,.doc,.docx,.xlsx'],fac:['aFac','application/pdf,image/*'],xml:['aXml','.xml,text/xml'],ocd:['aOc','application/pdf,image/*']};
