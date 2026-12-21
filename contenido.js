@@ -30,22 +30,43 @@ window.SITIO = {
     "Pérdida diaria de tiempo, dinero y productividad."
   ],
 
+  // Servicios agrupados por segmento. "herramientas" muestra los íconos de producto:
+  // powerapps, automate, powerbi, sharepoint, excel, teams, outlook, forms, web
+  segmentos: [
+    { id: "apps", nombre: "Aplicaciones a medida", herramientas: ["powerapps", "sharepoint", "forms"],
+      texto: "Reemplazamos papel y planillas por apps propias de tu empresa, en PC, celular o tablet." },
+    { id: "automatizacion", nombre: "Automatización de procesos", herramientas: ["automate", "outlook", "teams"],
+      texto: "Las tareas repetitivas se hacen solas: aprobaciones, avisos, recordatorios y reportes." },
+    { id: "datos", nombre: "Datos y reportes", herramientas: ["powerbi", "excel", "sharepoint"],
+      texto: "Tu información en un solo lugar y tableros para decidir con datos actualizados." },
+    { id: "web", nombre: "Páginas y sistemas web", herramientas: ["web"],
+      texto: "Presencia en internet y sistemas listos para negocios: consultorios, gimnasios y más." },
+    { id: "soporte", nombre: "Consultoría y soporte", herramientas: [],
+      texto: "Te acompañamos antes, durante y después de cada proyecto." }
+  ],
+
   servicios: [
-    { icono: "idea", etiqueta: "Innovación", nombre: "Aplicaciones personalizadas en Power Apps",
+    { segmento: "apps", icono: "idea", etiqueta: "Power Apps", nombre: "Aplicaciones personalizadas en Power Apps",
       texto: "Apps a la medida de tus procesos: formularios, registros, inspecciones, inventarios y más, en una sola plataforma." },
-    { icono: "flujo", etiqueta: "Eficiencia", nombre: "Automatización de procesos y reportes con Power Automate",
-      texto: "Aprobaciones, notificaciones, recordatorios y reportes que se generan y envían solos." },
-    { icono: "red", etiqueta: "Conexión", nombre: "Integración con Microsoft 365",
-      texto: "Conectamos tus apps con Teams, Outlook, Forms, Excel, SharePoint y OneDrive." },
-    { icono: "movil", etiqueta: "Movilidad", nombre: "Aplicaciones móviles con Power Apps",
+    { segmento: "apps", icono: "movil", etiqueta: "Movilidad", nombre: "Aplicaciones móviles con Power Apps",
       texto: "Apps multiplataforma que funcionan en PC, celular o tablet, también con escaneo de códigos." },
-    { icono: "grafico", etiqueta: "Control", nombre: "Dashboards y reportes en Power BI",
-      texto: "Reportes en tiempo real para tomar decisiones rápidas con datos siempre actualizados." },
-    { icono: "objetivo", etiqueta: "Estrategia", nombre: "Consultoría de automatización",
-      texto: "Analizamos tus procesos e identificamos qué digitalizar y automatizar primero." },
-    { icono: "ciclo", etiqueta: "Transformación", nombre: "Migración y modernización de aplicaciones",
+    { segmento: "apps", icono: "ciclo", etiqueta: "Modernización", nombre: "Migración y modernización de aplicaciones",
       texto: "Llevamos tus planillas, formularios y sistemas antiguos a soluciones modernas." },
-    { icono: "soporte", etiqueta: "Confiabilidad", nombre: "Mantenimiento y soporte técnico",
+    { segmento: "automatizacion", icono: "flujo", etiqueta: "Power Automate", nombre: "Automatización de procesos y reportes con Power Automate",
+      texto: "Aprobaciones, notificaciones, recordatorios y reportes que se generan y envían solos." },
+    { segmento: "automatizacion", icono: "red", etiqueta: "Microsoft 365", nombre: "Integración con Microsoft 365",
+      texto: "Conectamos tus apps con Teams, Outlook, Forms, Excel, SharePoint y OneDrive." },
+    { segmento: "datos", icono: "grafico", etiqueta: "Power BI", nombre: "Dashboards y reportes en Power BI",
+      texto: "Reportes en tiempo real para tomar decisiones rápidas con datos siempre actualizados." },
+    { segmento: "datos", icono: "documento", etiqueta: "Excel y SharePoint", nombre: "Orden de datos en Excel y SharePoint",
+      texto: "De archivos sueltos a listas y bases ordenadas, con una sola versión oficial de la información." },
+    { segmento: "web", icono: "web", etiqueta: "Presencia digital", nombre: "Páginas web para tu negocio",
+      texto: "Página rápida y moderna, lista para celular, con botón de WhatsApp y tus servicios." },
+    { segmento: "web", icono: "cubos", etiqueta: "Listos para usar", nombre: "Sistemas web listos para usar", enlace: "#sistemas",
+      texto: "Sistemas terminados que instalamos con el nombre de tu negocio en pocos días." },
+    { segmento: "soporte", icono: "objetivo", etiqueta: "Estrategia", nombre: "Consultoría de automatización",
+      texto: "Analizamos tus procesos e identificamos qué digitalizar y automatizar primero." },
+    { segmento: "soporte", icono: "soporte", etiqueta: "Confiabilidad", nombre: "Mantenimiento y soporte técnico",
       texto: "Acompañamiento, mejoras y soporte para las aplicaciones que desarrollamos." }
   ],
 
