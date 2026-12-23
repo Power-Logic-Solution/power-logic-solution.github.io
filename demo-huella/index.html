@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ingreso con huella · Simulación del sistema de gimnasio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1512">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1512;--pan:#111e1a;--pan2:#162722;--rule:#24382f;--ink:#e7f1ed;--mut:#93aaa2;--g:#2fc79e;--gd:#0b846b;--warn:#f0b43c;--bad:#ef6b5e;--blue:#6aa8ff;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--g)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#0f201b,var(--bg))}
+.hd{padding:34px 0 26px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin:0 0 6px}
+h1{font:800 clamp(28px,4vw,42px)/1.08 Inter,sans-serif;margin:0 0 10px}
+h2{font:800 26px/1.15 Inter,sans-serif;margin:0 0 6px}
+h3{font:700 16px Inter,sans-serif;margin:0 0 10px}
+.lede{color:var(--mut);max-width:72ch;margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{border:1px solid var(--rule);border-radius:99px;padding:6px 13px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--pan)}
+.toc a:hover{border-color:var(--g)}
+section{padding:40px 0;border-bottom:1px solid var(--rule)}
+.shd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+.shd p{color:var(--mut);margin:0;max-width:70ch}
+.pan{background:var(--pan);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.btn{border:1px solid var(--rule);background:var(--pan2);color:var(--ink);border-radius:9px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--g)}
+.btn.pri{background:var(--gd);border-color:var(--gd);color:#fff}
+.btn.pri:hover{background:#0a7360}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sm{font-size:12.5px;padding:5px 10px}
+/* simulador */
+.sim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,360px);gap:16px;align-items:start}
+.colt{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+/* aparato */
+.dev{width:210px;margin:4px auto 14px;background:linear-gradient(180deg,#2b2f33,#17191c);border-radius:22px;padding:16px 16px 20px;box-shadow:0 20px 40px rgb(0 0 0/.45),inset 0 1px 0 rgb(255 255 255/.08)}
+.dev .brand{font:700 9px Inter;letter-spacing:.3em;color:#7d8790;text-align:center;margin-bottom:8px}
+.scr{height:118px;border-radius:8px;background:#0a1a2a;border:2px solid #050a10;color:#cfe6ff;font:500 12px/1.35 var(--mono);padding:9px;display:flex;flex-direction:column;justify-content:space-between;transition:background .2s}
+.scr .t{font-size:20px;font-weight:500;text-align:center}
+.scr .m{text-align:center;min-height:32px;white-space:pre-line}
+.scr.ok{background:#0e3b26;color:#bff5d9}.scr.bad{background:#4a1714;color:#ffd6d1}.scr.wait{background:#3a300d;color:#ffe9b0}
+.sensor{width:84px;height:84px;margin:16px auto 0;border-radius:50%;border:none;background:radial-gradient(circle at 50% 40%,#3a4148,#1d2125);display:grid;place-items:center;box-shadow:inset 0 0 0 3px #0e1012,0 0 0 4px #24292e;position:relative}
+.sensor svg{width:46px;height:46px;color:#6b7a87;transition:color .2s}
+.sensor:hover svg{color:#9fb3c4}
+.sensor.scan::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--g);animation:pulse .9s ease-out infinite}
+.sensor.scan svg{color:var(--g)}
+@keyframes pulse{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.25)}}
+.led{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.led i{width:9px;height:9px;border-radius:50%;background:#30363c}
+.led i.g{background:#29d37a;box-shadow:0 0 10px #29d37a}.led i.r{background:#ff5446;box-shadow:0 0 10px #ff5446}
+.who{display:flex;flex-direction:column;gap:6px}
+.who button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:1px solid var(--rule);background:var(--pan2);color:var(--ink);border-radius:10px;padding:8px 11px;font-size:13.5px}
+.who button[aria-pressed=true]{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.who small{color:var(--mut);font-size:11.5px}
+.st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st.ok{background:#0f3b2b;color:#6fe3b8}.st.w{background:#3d2f0e;color:#ffd27a}.st.b{background:#45191a;color:#ff9c92}.st.n{background:#22303a;color:#a9c3d6}
+.door{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--rule)}
+.dico{width:42px;height:50px;border-radius:4px 4px 0 0;border:3px solid #5d6b73;border-bottom:0;position:relative;perspective:200px;flex:none}
+.dico i{position:absolute;inset:2px;background:#3b4a52;border-radius:2px;transform-origin:left center;transition:transform .5s}
+.dico i::after{content:"";position:absolute;right:4px;top:50%;width:4px;height:4px;border-radius:50%;background:#c9d3d8}
+.door.open .dico i{transform:rotateY(-70deg);background:#2fc79e}
+.door b{display:block;font-size:13.5px}.door span{font-size:12px;color:var(--mut)}
+.net{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--rule);font-size:13.5px}
+.sw{position:relative;width:46px;height:26px;border-radius:99px;background:#3b4a52;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:var(--gd)}.sw[aria-checked=true]::after{left:23px}
+.qbad{color:var(--warn);font-size:12px;margin-top:6px}
+/* pasos */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--pan);transition:border-color .25s,background .25s,opacity .25s}
+.steps .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pan2);border:1px solid var(--rule);font-weight:700;font-size:13px;color:var(--mut)}
+.steps b{display:block;font-size:14px}
+.steps .where{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.steps .d{font-size:13px;color:var(--mut);margin-top:3px;min-height:1em}
+.steps pre{margin:6px 0 0;font:12px/1.45 var(--mono);background:#07100d;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;color:#b9e6d4;display:none}
+.steps li.run{border-color:var(--blue);background:#0f1d27}.steps li.run .n{background:var(--blue);color:#06121d;border-color:var(--blue)}
+.steps li.ok{border-color:#1f6b52}.steps li.ok .n{background:var(--g);color:#06231b;border-color:var(--g)}
+.steps li.bad{border-color:#7a2b25;background:#1e1312}.steps li.bad .n{background:var(--bad);color:#2a0805;border-color:var(--bad)}
+.steps li.warn{border-color:#7a5b1a}.steps li.warn .n{background:var(--warn);color:#2a1d02;border-color:var(--warn)}
+.steps li.skip{opacity:.4}
+.steps li.ok pre,.steps li.bad pre,.steps li.warn pre,.steps li.run pre{display:block}
+.steps li.nopre pre{display:none!important}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+/* recepcion */
+.rec{background:#f5f7f6;color:#1d2a26;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgb(0 0 0/.35)}
+.rec .rh{background:#0b5d4b;color:#fff;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.rec .rh span{font-weight:500;font-size:12px;opacity:.85}
+.rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px 4px}
+.rk div{background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.rk span{display:block;font-size:10.5px;color:#7a8a85}.rk b{font-size:18px}
+.alerts{padding:8px 12px 0;display:flex;flex-direction:column;gap:8px}
+.al{border-radius:10px;padding:9px 11px;font-size:13px;display:flex;flex-direction:column;gap:6px;animation:in .35s ease}
+.al.w{background:#fff4dc;border:1px solid #f1d38c}.al.b{background:#fde4e1;border:1px solid #f2b3ab}.al.i{background:#e3f1ff;border:1px solid #b6d6f7}.al.ok{background:#dcf5e8;border:1px solid #a6e2c3}
+.al .ar{display:flex;gap:6px;flex-wrap:wrap}
+.al button{border:1px solid #c9d3cf;background:#fff;border-radius:7px;padding:4px 10px;font-size:12px;font-weight:600;color:#1d2a26}
+.al button.p{background:#0b846b;border-color:#0b846b;color:#fff}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+.feed{padding:10px 12px 14px}
+.feed h4{margin:4px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7a8a85}
+.fi{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #e6ebe9;font-size:13px;animation:in .35s ease}
+.fi .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+.fi .tx{flex:1;min-width:0}.fi .tx small{display:block;color:#7a8a85;font-size:11.5px}
+.fi .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.tag.ok{background:#dcf5e8;color:#11734b}.tag.b{background:#fde2df;color:#b4352a}.tag.w{background:#fff1d6;color:#9a6200}.tag.n{background:#e8edf0;color:#53636b}
+.empty{color:#8a9a95;font-size:13px;padding:8px 0}
+.phone{margin:14px auto 0;max-width:300px;background:#0d0f10;border-radius:22px;padding:8px}
+.phone .ps{background:#e9edf0;border-radius:16px;padding:10px;min-height:72px}
+.phone .pt{font-size:10.5px;color:#5c6b72;text-align:center;margin-bottom:6px}
+.notif{background:#fff;border-radius:12px;padding:8px 10px;font-size:12px;color:#1d2a26;display:flex;gap:8px;align-items:flex-start;animation:in .35s ease;margin-top:6px}
+.notif i{width:22px;height:22px;border-radius:6px;background:#0b846b;color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;flex:none}
+.notif b{display:block;font-size:12px}
+/* db */
+.db{margin-top:18px}
+.dbt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dbt button{border:1px solid var(--rule);background:var(--pan2);color:var(--mut);border-radius:8px;padding:6px 11px;font:500 12.5px var(--mono)}
+.dbt button[aria-pressed=true]{color:var(--ink);border-color:var(--g)}
+.dbt button em{font-style:normal;color:var(--g);margin-left:5px}
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:10px}
+table.t{width:100%;border-collapse:collapse;font:12.5px/1.4 var(--mono)}
+table.t th,table.t td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+table.t th{color:var(--mut);font-weight:500;background:var(--pan2)}
+table.t tr.new td{animation:flash 1.6s ease}
+@keyframes flash{0%{background:#1d4a3b}100%{background:transparent}}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.clock{font:500 13px var(--mono);color:var(--mut);margin-left:auto}
+/* esquema */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;margin:6px 0 10px}
+.node{position:relative;background:var(--pan);border:1px solid var(--rule);border-radius:14px;padding:14px;margin:0 14px;display:flex;flex-direction:column;gap:6px}
+.node:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:20px;height:2px;background:var(--g)}
+.node:not(:last-child)::before{content:"";position:absolute;right:-26px;top:calc(50% - 5px);border:6px solid transparent;border-left-color:var(--g)}
+.node .ic{width:40px;height:40px;border-radius:10px;background:var(--pan2);border:1px solid var(--rule);display:grid;place-items:center;color:var(--g)}
+.node .ic svg{width:22px;height:22px}
+.node b{font-size:14.5px}.node span{font-size:12.5px;color:var(--mut)}
+.node .ex{font:11.5px var(--mono);color:#b9e6d4;background:#07100d;border-radius:6px;padding:5px 7px;margin-top:auto}
+.back{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--mut);font-size:13px;margin:4px 14px 0;padding:8px;border:1px dashed var(--rule);border-radius:10px}
+.back b{color:var(--warn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.tb{background:var(--pan);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.tb h4{margin:0;padding:10px 12px;font:600 14px var(--mono);background:var(--pan2);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between}
+.tb h4 small{font:400 11.5px Inter;color:var(--mut)}
+.tb ul{list-style:none;margin:0;padding:6px 12px 10px;font:12.5px/1.75 var(--mono)}
+.tb li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #1d2e27}
+.tb li:last-child{border:0}
+.tb li span{color:var(--mut);font-family:Inter;font-size:12px;text-align:right}
+.tb p{margin:0;padding:0 12px 12px;font-size:12.5px;color:var(--mut)}
+details.code{margin-top:16px;border:1px solid var(--rule);border-radius:12px;background:var(--pan)}
+details.code summary{cursor:pointer;padding:12px 14px;font-weight:600}
+details.code pre{margin:0;padding:0 14px 14px;font:12.5px/1.55 var(--mono);color:#cfe9df;overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.c{width:100%;border-collapse:collapse;font-size:14px}
+table.c th,table.c td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.c th{color:var(--mut);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+.note{border-left:3px solid var(--warn);background:#1f1a0e;padding:10px 14px;border-radius:6px;font-size:14px;margin:14px 0 0}
+.note.g{border-left-color:var(--g);background:#0f201b}
+ul.l{margin:0;padding-left:18px}ul.l li{margin:4px 0}
+.enr{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+.enr .row{display:flex;gap:8px;margin-bottom:10px}
+.enr input{flex:1;min-width:0;background:var(--pan2);border:1px solid var(--rule);border-radius:9px;color:var(--ink);padding:8px 11px;font:inherit}
+footer{padding:30px 0 50px;color:var(--mut);font-size:13px}
+@media(max-width:1100px){.sim{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.sim .c3{grid-column:1/-1}.flow{grid-template-columns:1fr;gap:20px}.node{margin:0}.node:not(:last-child)::after{right:auto;left:30px;top:auto;bottom:-20px;width:2px;height:20px}.node:not(:last-child)::before{right:auto;left:25px;top:auto;bottom:-26px;border-left-color:transparent;border-top-color:var(--g)}.back{margin:4px 0 0}}
+@media(max-width:760px){.sim,.grid2,.enr{grid-template-columns:minmax(0,1fr)}.wrap{padding:0 14px}section{padding:30px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <p class="kick">Sistema de gimnasio · Ingreso con huella</p>
+  <h1>Así funcionaría el ingreso con huella</h1>
+  <p class="lede">Simulación interactiva con datos de ejemplo. El socio pone el dedo en el lector de la entrada, la puerta se abre si su membresía está al día, el sistema guarda la entrada y recepción recibe un aviso si algo no está bien.</p>
+  <nav class="toc"><a href="#simulador">1. Probar el ingreso</a><a href="#registro">2. Registrar huella de un socio</a><a href="#esquema">3. Esquema completo</a><a href="#base">4. Base de datos</a><a href="#casos">5. Casos</a><a href="#implementar">6. Qué se necesita</a></nav>
+</div></header>
+
+<main>
+<section id="simulador"><div class="wrap">
+  <div class="shd"><div><p class="kick">Paso 1</p><h2>Probar el ingreso</h2><p>Elige un socio y toca el lector para simular que pone el dedo. Prueba también cortar el internet o adelantar los días.</p></div></div>
+  <div class="sim">
+    <div class="c1">
+      <p class="colt">Entrada del gimnasio</p>
+      <div class="pan">
+        <div class="dev" aria-label="Lector de huella">
+          <div class="brand">LECTOR BIOMÉTRICO</div>
+          <div class="scr" id="scr"><div class="t" id="scrT">08:00</div><div class="m" id="scrM">Coloque su dedo</div><div style="font-size:10px;opacity:.7;text-align:center" id="scrS">ENTRADA-1 · en línea</div></div>
+          <button class="sensor" id="sensor" aria-label="Poner el dedo en el lector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-2.5 9M8.5 6.5A5 5 0 0 1 17 10c0 1.5-.1 3-.4 4.4M7 10.5a5 5 0 0 1 .4-2M14.3 21c.5-1.4.9-3 1.1-4.6M12 7.5a2.5 2.5 0 0 0-2.5 2.5c0 2.6-.6 5-1.7 7.1M5.5 18.5c1-2 1.5-4.2 1.5-6.5M4.3 8.5A8 8 0 0 1 19.8 9.5M19.5 14c.3-1.3.5-2.6.5-4"/></svg></button>
+          <div class="led"><i id="ledG"></i><i id="ledR"></i></div>
+        </div>
+        <p class="colt" style="margin-top:4px">¿Quién pone el dedo?</p>
+        <div class="who" id="who"></div>
+        <div class="door" id="door"><div class="dico"><i></i></div><div><b id="doorT">Puerta cerrada</b><span id="doorS">Se abre sola cuando la huella es válida</span></div></div>
+        <div class="net"><span>Internet del gimnasio</span><button class="sw" id="net" role="switch" aria-checked="true" aria-label="Internet del gimnasio"></button></div>
+        <div class="qbad" id="qbad" hidden></div>
+      </div>
+    </div>
+    <div class="c2">
+      <p class="colt">Qué pasa por dentro</p>
+      <ol class="steps" id="steps">
+        <li data-s="1"><span class="n">1</span><div><span class="where">En el lector · menos de 1 segundo</span><b>El lector reconoce la huella</b><div class="d"></div><pre></pre></div></li>
+        <li data-s="2"><span class="n">2</span><div><span class="where">En el lector</span><b>Revisa si el socio está habilitado</b><div class="d"></div><pre></pre></div></li>
+        <li data-s="3"><span class="n">3</span><div><span class="where">Puerta o torniquete</span><b>Abre o mantiene cerrado</b><div class="d"></div><pre></pre></div></li>
+        <li data-s="4"><span class="n">4</span><div><span class="where">Internet</span><b>Envía el registro al servidor</b><div class="d"></div><pre></pre></div></li>
+        <li data-s="5"><span class="n">5</span><div><span class="where">Base de datos (nube)</span><b>Guarda la entrada</b><div class="d"></div><pre></pre></div></li>
+        <li data-s="6"><span class="n">6</span><div><span class="where">Recepción y celular del dueño</span><b>Muestra la entrada y avisa</b><div class="d"></div><pre></pre></div></li>
+      </ol>
+      <p class="hint">Los pasos 1 a 3 los hace el lector solo, por eso la puerta funciona aunque se corte el internet. Los pasos 4 a 6 son del sistema.</p>
+    </div>
+    <div class="c3">
+      <p class="colt">Pantalla de recepción (sistema del gym)</p>
+      <div class="rec">
+        <div class="rh">Iron Gym · Recepción <span id="recDate"></span></div>
+        <div class="rk"><div><span>Entradas hoy</span><b id="kE">0</b></div><div><span>Rechazados</span><b id="kR">0</b></div><div><span>Dentro ahora</span><b id="kD">0</b></div></div>
+        <div class="alerts" id="alerts"></div>
+        <div class="feed"><h4>Últimas entradas</h4><div id="feed"><div class="empty">Todavía no entró nadie.</div></div></div>
+      </div>
+      <div class="phone"><div class="ps"><div class="pt">Celular del dueño · notificaciones</div><div id="notifs"><div style="font-size:12px;color:#7a8a85;text-align:center">Sin notificaciones</div></div></div></div>
+    </div>
+  </div>
+  <div class="db pan">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px"><h3 style="margin:0">Base de datos en vivo</h3><span style="font-size:13px;color:var(--mut)">Cada acción agrega filas. Las nuevas se resaltan.</span></div>
+    <div class="dbt" id="dbt"></div>
+    <div class="tw"><table class="t" id="dbv"></table></div>
+    <div class="toolbar"><button class="btn sm" id="adel">Adelantar 4 días (revisión nocturna)</button><button class="btn sm" id="reset">Reiniciar simulación</button><span class="clock" id="clock"></span></div>
+  </div>
+</div></section>
+
+<section id="registro"><div class="wrap">
+  <div class="shd"><div><p class="kick">Paso 2</p><h2>Registrar la huella de un socio nuevo</h2><p>Se hace una sola vez, en recepción. El sistema le indica al lector qué número de socio registrar y el socio pone el dedo 3 veces.</p></div></div>
+  <div class="enr">
+    <div class="pan">
+      <div class="row"><input id="eNom" value="Diego Salazar" aria-label="Nombre del socio nuevo"><button class="btn pri" id="eGo">Registrar</button></div>
+      <p class="hint" style="margin:0">Cuando el lector lo pida, toca el lector de arriba (o el botón de aquí) 3 veces.</p>
+      <button class="btn" id="eTap" style="margin-top:10px;width:100%" disabled>Poner el dedo en el lector</button>
+    </div>
+    <ol class="steps" id="esteps">
+      <li data-s="1"><span class="n">1</span><div><span class="where">Sistema del gym</span><b>Se crea el socio y su membresía</b><div class="d"></div></div></li>
+      <li data-s="2"><span class="n">2</span><div><span class="where">Sistema → lector</span><b>El sistema envía la orden “registrar huella”</b><div class="d"></div></div></li>
+      <li data-s="3"><span class="n">3</span><div><span class="where">En el lector</span><b>El socio pone el dedo 3 veces</b><div class="d"></div></div></li>
+      <li data-s="4"><span class="n">4</span><div><span class="where">En el lector</span><b>El lector guarda la huella y confirma</b><div class="d"></div></div></li>
+      <li data-s="5"><span class="n">5</span><div><span class="where">Sistema del gym</span><b>El socio queda listo para entrar con huella</b><div class="d"></div></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section id="esquema"><div class="wrap">
+  <div class="shd"><div><p class="kick">Paso 3</p><h2>Esquema completo</h2><p>Por dónde viaja la información, desde el dedo del socio hasta la pantalla de recepción.</p></div></div>
+  <div class="flow">
+    <div class="node"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 11c0 3.5-1 6.5-2.5 9M8.5 6.5A5 5 0 0 1 17 10c0 1.5-.1 3-.4 4.4M12 7.5a2.5 2.5 0 0 0-2.5 2.5c0 2.6-.6 5-1.7 7.1"/></svg></div><b>1. Socio</b><span>Pone el dedo en la entrada.</span><span class="ex">dedo → lector</span></div>
+    <div class="node"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="8.5" y="5" width="7" height="5" rx="1"/><circle cx="12" cy="15.5" r="2.5"/></svg></div><b>2. Lector biométrico</b><span>Guarda las huellas, reconoce al socio, abre la puerta y recuerda las entradas si no hay internet.</span><span class="ex">socio 1023 · 08:15</span></div>
+    <div class="node"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M2 9.5a14 14 0 0 1 20 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg></div><b>3. Servidor puente</b><span>Recibe los avisos del lector por internet y le pasa las órdenes del sistema.</span><span class="ex">/iclock/cdata</span></div>
+    <div class="node"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><b>4. Base de datos</b><span>Socios, membresías, entradas y avisos, en la nube (Supabase).</span><span class="ex">asistencias +1</span></div>
+    <div class="node"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M2 20h20"/></svg></div><b>5. Sistema del gym</b><span>Recepción ve la entrada al instante. El dueño recibe avisos en su celular.</span><span class="ex">“Carla entró 08:15”</span></div>
+  </div>
+  <div class="back">⟲ <span>De vuelta: cuando se cobra o vence una membresía, el sistema le envía al lector la orden de <b>habilitar</b> o <b>deshabilitar</b> a ese socio.</span></div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="pan"><h3>Qué hace el lector</h3><ul class="l">
+      <li>Guarda la huella de cada socio, convertida en un código cifrado. No se guarda la foto del dedo.</li>
+      <li>Reconoce al socio en menos de 1 segundo y sabe si está habilitado.</li>
+      <li>Abre la puerta o el torniquete con un relé (modelos de control de acceso).</li>
+      <li>Si se corta el internet sigue funcionando y envía las entradas pendientes cuando vuelve.</li>
+    </ul></div>
+    <div class="pan"><h3>Qué hace el sistema</h3><ul class="l">
+      <li>Guarda cada entrada con fecha, hora y resultado.</li>
+      <li>Avisa en recepción: membresía vencida, por vencer o huella no registrada.</li>
+      <li>Al cobrar, habilita al socio en el lector. Cada noche revisa y deshabilita a los vencidos.</li>
+      <li>Reportes de asistencia por socio, por día y por hora.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="base"><div class="wrap">
+  <div class="shd"><div><p class="kick">Paso 4</p><h2>Base de datos</h2><p>Tablas nuevas o ampliadas para el ingreso con huella. Las demás (pagos, ventas, caja, gastos) quedan igual.</p></div></div>
+  <div class="cards" id="cards"></div>
+  <details class="code"><summary>Ver el código SQL (Supabase / PostgreSQL)</summary><pre id="sql"></pre></details>
+  <div class="note g">La huella <b>no se guarda en la base de datos</b>: queda dentro del lector. La base solo sabe que el socio 1023 tiene huella registrada en el lector ENTRADA-1.</div>
+</div></section>
+
+<section id="casos"><div class="wrap">
+  <div class="shd"><div><p class="kick">Paso 5</p><h2>Qué pasa en cada caso</h2></div></div>
+  <div style="overflow-x:auto"><table class="c">
+    <thead><tr><th>Caso</th><th>Lector y puerta</th><th>Sistema</th><th>Aviso</th></tr></thead>
+    <tbody>
+      <tr><td><b>Membresía al día</b></td><td>Pantalla verde, la puerta se abre</td><td>Guarda la entrada como <i>permitida</i></td><td>Aparece en “Últimas entradas”</td></tr>
+      <tr><td><b>Vence en 3 días o menos</b></td><td>Se abre normal</td><td>Guarda la entrada</td><td>Recepción: “recordar renovar”</td></tr>
+      <tr><td><b>Membresía vencida</b></td><td>Pantalla roja, la puerta no se abre</td><td>Guarda el intento como <i>denegado</i></td><td>Recepción con botón “Registrar pago” y notificación al dueño</td></tr>
+      <tr><td><b>Huella no registrada</b></td><td>“Intente de nuevo”, no se abre</td><td>Guarda el intento</td><td>Recepción: “huella no reconocida”</td></tr>
+      <tr><td><b>Paga en recepción</b></td><td>Queda habilitado en segundos</td><td>Crea la membresía y envía la orden al lector</td><td>“Lector actualizado”</td></tr>
+      <tr><td><b>Se corta el internet</b></td><td>Sigue abriendo a los habilitados</td><td>Recibe las entradas cuando vuelve la conexión</td><td>Recepción: “lector sin conexión”</td></tr>
+      <tr><td><b>Se corta la luz</b></td><td>Depende del equipo: batería de respaldo o apertura manual con llave</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="implementar"><div class="wrap">
+  <div class="shd"><div><p class="kick">Paso 6</p><h2>Qué se necesita para implementarlo</h2></div></div>
+  <div class="grid2">
+    <div class="pan"><h3>Equipo en el gimnasio</h3><ul class="l">
+      <li><b>Lector biométrico de control de acceso</b> con conexión a la nube (protocolo <i>PUSH / ADMS</i>), wifi o cable de red. Ejemplo: modelos ZKTeco de control de acceso.</li>
+      <li><b>Cerradura eléctrica</b> o <b>torniquete</b> para que la puerta se abra sola.</li>
+      <li>Internet estable en la entrada y, de preferencia, una batería de respaldo (UPS).</li>
+      <li>La instalación eléctrica de la cerradura o torniquete la hace un técnico.</li>
+    </ul></div>
+    <div class="pan"><h3>Del lado del sistema</h3><ul class="l">
+      <li>El sistema del gym en su <b>versión nube</b> (plan Medio o Pro), con la base de datos en Supabase.</li>
+      <li>Un <b>servidor puente</b> pequeño que habla con el lector. Puede ir en Vercel o Supabase, con plan gratis.</li>
+      <li>Tablas nuevas, avisos en recepción y una revisión nocturna automática.</li>
+      <li>Tiempo estimado: <b>1 a 2 semanas</b> sobre la versión nube, más 1 día de pruebas con el lector real en el gimnasio.</li>
+    </ul></div>
+  </div>
+  <div class="note">Antes de comprar el lector, confirmar con el vendedor que el modelo tenga <b>control de acceso con relé</b> y <b>conexión a servidor en la nube (PUSH/ADMS)</b>, y qué tipo de conexión segura soporta. Un lector solo “de asistencia” registra la entrada pero no abre la puerta.</div>
+  <div class="note g">La huella es un dato personal sensible: el socio firma su autorización al registrarla y puede pedir que se borre. Se puede ofrecer otra forma de entrar (por ejemplo, un carnet con QR) a quien no quiera dar su huella.</div>
+</div></section>
+</main>
+<footer><div class="wrap">Simulación con datos de ejemplo · Power Logic Solutions</div></footer>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const DAY=864e5;
+let T0,NOW,S;
+function hoy(){const d=new Date();d.setHours(8,0,0,0);return d}
+const fd=d=>d.toLocaleDateString('es-BO',{day:'2-digit',month:'2-digit'});
+const fdy=d=>d.toISOString().slice(0,10);
+const fh=d=>d.toTimeString().slice(0,8);
+const fts=d=>fdy(d)+' '+fh(d);
+const iso=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+const COL=['#0b846b','#7c5cff','#e2894b','#2f8fd8','#c2457e','#4a9c3e'];
+function init(){
+ T0=hoy();NOW=new Date(T0);
+ S={busy:false,online:true,sel:1023,queue:[],nextA:1,nextC:1,nextM:5,nextAl:1,dentro:new Set(),enrolling:null,
+  socios:[{id:1023,nombre:'Carla Rojas',plan:'Mensual'},{id:1024,nombre:'Jorge Pérez',plan:'Trimestral'},{id:1025,nombre:'Ana Méndez',plan:'Mensual'}],
+  membresias:[],asistencias:[],comandos:[],alertas:[],huellas:[],lector:{1023:true,1024:true,1025:false},newRows:{}};
+ const mem=(sid,plan,hasta,monto)=>S.membresias.push({id:S.membresias.length+1,socio_id:sid,plan,desde:new Date(hasta-(plan==='Trimestral'?90:30)*DAY),hasta,monto});
+ mem(1023,'Mensual',new Date(+T0+15*DAY),250);mem(1024,'Trimestral',new Date(+T0+3*DAY),650);mem(1025,'Mensual',new Date(+T0-5*DAY),250);
+ S.nextM=4;
+ for(const s of S.socios)S.huellas.push({socio_id:s.id,lector_id:'ENTRADA-1',registrada_en:new Date(+T0-40*DAY)});
+ $('alerts').innerHTML='';$('feed').innerHTML='<div class="empty">Todavía no entró nadie.</div>';$('notifs').innerHTML='<div style="font-size:12px;color:#7a8a85;text-align:center">Sin notificaciones</div>';
+ setNet(true);resetSteps('steps');resetSteps('esteps');door(false);screen('','Coloque su dedo');renderWho();renderK();renderDB();clock();
+}
+const hasta=sid=>{const m=S.membresias.filter(x=>x.socio_id===sid).sort((a,b)=>b.hasta-a.hasta)[0];return m?m.hasta:null};
+const d0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const dias=sid=>{const h=hasta(sid);return h?Math.round((d0(h)-d0(NOW))/DAY):-999};
+const nom=sid=>(S.socios.find(s=>s.id===sid)||{}).nombre||'Desconocido';
+function estado(sid){const d=dias(sid);return d<0?['b',`Vencida hace ${-d} día${-d===1?'':'s'}`]:d<=3?['w',`Vence en ${d} día${d===1?'':'s'}`]:['ok','Al día']}
+function renderWho(){
+ const L=S.socios.filter(s=>S.huellas.some(h=>h.socio_id===s.id)).map(s=>{const e=estado(s.id);return `<button data-w="${s.id}" aria-pressed="${S.sel===s.id}"><span>${esc(s.nombre)}<br><small>Socio ${s.id} · ${esc(s.plan)}</small></span><span class="st ${e[0]}">${esc(e[1])}</span></button>`});
+ L.push(`<button data-w="0" aria-pressed="${S.sel===0}"><span>Persona sin huella registrada<br><small>No es socio</small></span><span class="st n">Desconocido</span></button>`);
+ $('who').innerHTML=L.join('');
+}
+$('who').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||S.busy)return;S.sel=+b.dataset.w;renderWho()});
+function renderK(){const hoyS=fdy(NOW);const A=S.asistencias.filter(a=>fdy(a.fecha_hora)===hoyS);$('kE').textContent=A.filter(a=>a.resultado==='permitido').length;$('kR').textContent=A.filter(a=>a.resultado!=='permitido').length;$('kD').textContent=S.dentro.size;$('recDate').textContent=NOW.toLocaleDateString('es-BO',{weekday:'short',day:'numeric',month:'short'})}
+function clock(){$('scrT').textContent=fh(NOW).slice(0,5);$('clock').textContent='Hora simulada: '+NOW.toLocaleDateString('es-BO')+' '+fh(NOW).slice(0,5)}
+function screen(cls,msg){const s=$('scr');s.className='scr'+(cls?' '+cls:'');$('scrM').textContent=msg;$('scrS').textContent='ENTRADA-1 · '+(S.online?'en línea':'sin conexión');$('ledG').className=cls==='ok'?'g':'';$('ledR').className=cls==='bad'?'r':''}
+function door(open){$('door').classList.toggle('open',open);$('doorT').textContent=open?'Puerta abierta':'Puerta cerrada';$('doorS').textContent=open?'Se cierra sola en 3 segundos':'Se abre sola cuando la huella es válida'}
+function resetSteps(id){for(const li of $(id).children){li.className='';li.querySelector('.d').textContent='';const p=li.querySelector('pre');if(p)p.textContent=''}}
+function step(id,n,cls,d,pre){const li=$(id).querySelector(`[data-s="${n}"]`);li.className=cls+(pre?'':' nopre');li.querySelector('.d').textContent=d||'';const p=li.querySelector('pre');if(p)p.textContent=pre||''}
+function addRow(t,r){S.newRows[t]=(S.newRows[t]||0)+1;r._new=true;renderDB()}
+function alerta(tipo,cls,sid,msg,btn){const a={id:S.nextAl++,tipo,socio_id:sid||null,mensaje:msg,vista:false,creado:new Date(NOW)};S.alertas.push(a);addRow('alertas',a);
+ const el=document.createElement('div');el.className='al '+cls;el.innerHTML=`<div>${msg}</div>${btn?`<div class="ar">${btn}</div>`:''}<div class="ar"><button data-x>Visto</button></div>`;el.querySelector('[data-x]').onclick=()=>{a.vista=true;el.remove();renderDB()};
+ const pb=el.querySelector('[data-pago]');if(pb)pb.onclick=()=>{pagar(+pb.dataset.pago);el.remove()};
+ $('alerts').prepend(el);while($('alerts').children.length>4)$('alerts').lastChild.remove()}
+function notif(t,m){const n=$('notifs');if(n.firstElementChild&&!n.firstElementChild.classList.contains('notif'))n.innerHTML='';const el=document.createElement('div');el.className='notif';el.innerHTML=`<i>G</i><div><b>${esc(t)}</b>${esc(m)}</div>`;n.prepend(el);while(n.children.length>3)n.lastChild.remove()}
+function feed(sid,res,when){const f=$('feed');if(f.querySelector('.empty'))f.innerHTML='';const k=S.socios.findIndex(s=>s.id===sid);const ini=sid?nom(sid).split(' ').map(x=>x[0]).join('').slice(0,2):'?';
+ const tg=res==='permitido'?(dias(sid)<=3?'<span class="tag w">Entró · por vencer</span>':'<span class="tag ok">Entró</span>'):res==='denegado'?'<span class="tag b">Rechazado</span>':'<span class="tag n">No reconocido</span>';
+ const el=document.createElement('div');el.className='fi';el.innerHTML=`<span class="av" style="background:${sid?COL[k%COL.length]:'#8a9a95'}">${esc(ini)}</span><span class="tx">${esc(sid?nom(sid):'Huella no registrada')}<small>${fh(when).slice(0,5)} · Entrada principal${sid?' · socio '+sid:''}</small></span>${tg}`;f.prepend(el);while(f.children.length>6)f.lastChild.remove()}
+
+async function scan(){
+ if(S.busy)return;
+ if(S.enrolling){return enrollTap()}
+ S.busy=true;$('sensor').classList.add('scan');resetSteps('steps');door(false);
+ NOW=new Date(+NOW+(45+Math.floor(Math.random()*240))*1000);clock();
+ const sid=S.sel,when=new Date(NOW);
+ screen('wait','Leyendo huella…');step('steps',1,'run','Comparando con las huellas guardadas en el lector…');await sleep(800);
+ $('sensor').classList.remove('scan');
+ if(!sid){
+  screen('bad','Huella no reconocida\nIntente de nuevo');step('steps',1,'bad','No coincide con ninguna huella guardada.');
+  step('steps',2,'skip','—');step('steps',3,'bad','La puerta sigue cerrada.');await sleep(700);
+  await enviar({pin:0,when,res:'desconocido'});
+ }else{
+  step('steps',1,'ok',`Es ${nom(sid)} (socio ${sid}).`,`Huella encontrada → número de socio ${sid}\nForma de verificar: huella`);await sleep(650);
+  const hab=S.lector[sid];
+  step('steps',2,'run','Revisando su estado guardado en el lector…');await sleep(600);
+  if(hab){
+   const d=dias(sid);
+   step('steps',2,d<=3?'warn':'ok',d<0?'Habilitado (el lector aún no recibió la orden de deshabilitarlo).':`Habilitado hasta el ${fd(hasta(sid))}.`);
+   screen('ok',`Bienvenida/o\n${nom(sid).split(' ')[0]}`);await sleep(350);door(true);step('steps',3,'ok','Se activa el relé: la puerta se abre 3 segundos.');S.dentro.add(sid);
+   setTimeout(()=>door(false),3000);await sleep(650);
+   await enviar({pin:sid,when,res:'permitido'});
+  }else{
+   step('steps',2,'bad',`Deshabilitado: su membresía venció el ${fd(hasta(sid))}.`);
+   screen('bad','Acceso denegado\nPase a recepción');step('steps',3,'bad','La puerta sigue cerrada. El lector suena 2 veces.');await sleep(700);
+   await enviar({pin:sid,when,res:'denegado'});
+  }
+ }
+ setTimeout(()=>{if(!S.busy)screen('','Coloque su dedo')},2600);
+ S.busy=false;renderWho();
+}
+function payload(ev){return `POST /iclock/cdata?SN=ENTRADA-1&table=ATTLOG\n${ev.pin}\t${iso(ev.when)}\t${ev.res==='permitido'?0:ev.res==='denegado'?20:21}\t1`}
+async function enviar(ev){
+ if(!S.online){
+  S.queue.push(ev);step('steps',4,'warn',`Sin internet: el lector guarda el registro (${S.queue.length} pendiente${S.queue.length>1?'s':''}). Lo enviará cuando vuelva la conexión.`);
+  step('steps',5,'skip','Esperando conexión…');step('steps',6,'skip','Esperando conexión…');
+  $('qbad').hidden=false;$('qbad').textContent=`El lector tiene ${S.queue.length} entrada${S.queue.length>1?'s':''} guardada${S.queue.length>1?'s':''} sin enviar.`;return}
+ step('steps',4,'run','Enviando al servidor…',payload(ev));await sleep(700);
+ step('steps',4,'ok','Recibido por el servidor puente.',payload(ev));
+ await guardar(ev,true);
+}
+async function guardar(ev,anim){
+ const a={id:S.nextA++,socio_id:ev.pin||null,lector_id:'ENTRADA-1',fecha_hora:ev.when,resultado:ev.res,metodo:'huella'};S.asistencias.push(a);addRow('asistencias',a);
+ if(anim){step('steps',5,'run','Guardando…');await sleep(500);step('steps',5,'ok','Fila nueva en la tabla asistencias.',`insert into asistencias (socio_id, lector_id, fecha_hora, resultado)\nvalues (${ev.pin||'null'}, 'ENTRADA-1', '${iso(ev.when)}', '${ev.res}');`);await sleep(450)}
+ feed(ev.pin,ev.res,ev.when);renderK();
+ let msg='Aparece en “Últimas entradas”.';
+ if(ev.res==='permitido'&&dias(ev.pin)<=3&&dias(ev.pin)>=0){alerta('por_vencer','w',ev.pin,`<b>${esc(nom(ev.pin))}</b> entró. Su membresía vence en ${dias(ev.pin)} día${dias(ev.pin)===1?'':'s'} (${fd(hasta(ev.pin))}). Recordarle renovar.`);msg='Entró, y recepción recibe el aviso “recordar renovar”.'}
+ if(ev.res==='denegado'){alerta('vencida','b',ev.pin,`<b>${esc(nom(ev.pin))}</b> intentó entrar a las ${fh(ev.when).slice(0,5)}. Membresía vencida el ${fd(hasta(ev.pin))}.`,`<button class="p" data-pago="${ev.pin}">Registrar pago</button>`);notif('Acceso rechazado',`${nom(ev.pin)} intentó entrar: membresía vencida.`);msg='Alerta roja en recepción con botón “Registrar pago” y notificación al dueño.'}
+ if(ev.res==='desconocido'){alerta('desconocido','i',null,`Huella no reconocida a las ${fh(ev.when).slice(0,5)}. Si es un socio, registrar su huella en recepción.`);msg='Recepción recibe el aviso “huella no reconocida”.'}
+ if(anim)step('steps',6,ev.res==='permitido'?(msg.includes('renovar')?'warn':'ok'):ev.res==='denegado'?'bad':'warn',msg,'');
+}
+async function pagar(sid){
+ const desde=new Date(Math.max(+NOW,+(hasta(sid)||NOW)));const h=new Date(+desde+30*DAY);
+ const m={id:S.nextM++,socio_id:sid,plan:'Mensual',desde,hasta:h,monto:250};S.membresias.push(m);addRow('membresias',m);
+ alerta('pago','ok',sid,`Pago registrado: <b>${esc(nom(sid))}</b>, Mensual Bs 250, hasta el ${fd(h)}.`);
+ comando(`DATA UPDATE USERINFO PIN=${sid}\tHabilitado=1\tHasta=${fdy(h)}`,sid,true,`${nom(sid)} habilitada/o en el lector hasta el ${fd(h)}.`);renderWho()}
+function comando(txt,sid,hab,okMsg){const c={id:S.nextC++,lector_id:'ENTRADA-1',comando:txt,estado:'pendiente',creado:new Date(NOW),confirmado:null,_sid:sid,_hab:hab,_ok:okMsg};S.comandos.push(c);addRow('comandos_lector',c);if(S.online)setTimeout(()=>aplicar(c),1400);else alerta('sin_conexion','i',sid,'El lector está sin conexión. La orden se enviará cuando vuelva el internet.')}
+function aplicar(c){if(c.estado==='ok'||!S.online)return;c.estado='ok';c.confirmado=new Date(NOW);S.lector[c._sid]=c._hab;renderDB();alerta('lector','ok',c._sid,'Lector actualizado: '+esc(c._ok));renderWho()}
+function setNet(on){S.online=on;$('net').setAttribute('aria-checked',on);$('scrS').textContent='ENTRADA-1 · '+(on?'en línea':'sin conexión')}
+$('net').onclick=async()=>{if(S.busy)return;const on=!S.online;setNet(on);
+ if(!on){alerta('sin_conexion','i',null,'El lector ENTRADA-1 perdió la conexión. La puerta sigue funcionando; las entradas se enviarán después.');return}
+ const q=S.queue.splice(0);$('qbad').hidden=true;
+ if(q.length){alerta('reconexion','ok',null,`El lector volvió a conectarse y envió ${q.length} entrada${q.length>1?'s':''} guardada${q.length>1?'s':''}.`);for(const ev of q)await guardar(ev,false)}
+ for(const c of S.comandos.filter(c=>c.estado==='pendiente'))setTimeout(()=>aplicar(c),900)};
+$('sensor').onclick=()=>scan();
+$('adel').onclick=()=>{if(S.busy)return;NOW=new Date(+NOW+4*DAY);NOW.setHours(0,0,5);clock();S.dentro.clear();
+ const venc=S.socios.filter(s=>S.lector[s.id]&&dias(s.id)<0);
+ if(venc.length){for(const s of venc)comando(`DATA UPDATE USERINFO PIN=${s.id}\tHabilitado=0`,s.id,false,`${s.nombre} deshabilitada/o: su membresía venció el ${fd(hasta(s.id))}.`);notif('Revisión de medianoche',`${venc.length} socio${venc.length>1?'s':''} con membresía vencida deshabilitado${venc.length>1?'s':''} en el lector.`)}
+ else alerta('revision','i',null,'Revisión de medianoche: no hay socios nuevos para deshabilitar.');
+ NOW.setHours(8,0,0);clock();renderK();renderWho()};
+$('reset').onclick=()=>{if(!S.busy)init()};
+
+/* ---- vista de tablas ---- */
+const TABLAS={
+ asistencias:{cols:['id','socio_id','lector_id','fecha_hora','resultado','metodo'],rows:()=>S.asistencias},
+ socios:{cols:['id','nombre','plan'],rows:()=>S.socios},
+ membresias:{cols:['id','socio_id','plan','desde','hasta','monto'],rows:()=>S.membresias},
+ huellas:{cols:['socio_id','lector_id','registrada_en'],rows:()=>S.huellas},
+ comandos_lector:{cols:['id','lector_id','comando','estado','confirmado'],rows:()=>S.comandos},
+ alertas:{cols:['id','tipo','socio_id','vista','creado'],rows:()=>S.alertas}
+};
+let TAB='asistencias';
+function cell(v,c){if(v instanceof Date)return c==='desde'||c==='hasta'?fdy(v):fts(v);if(v===null||v===undefined)return '<span style="color:#5d7069">null</span>';if(typeof v==='boolean')return v?'true':'false';return esc(String(v).replace(/\t/g,' '))}
+function renderDB(){
+ $('dbt').innerHTML=Object.keys(TABLAS).map(k=>`<button data-t="${k}" aria-pressed="${k===TAB}">${k}${S.newRows[k]&&k!==TAB?`<em>+${S.newRows[k]}</em>`:''}</button>`).join('');
+ const T=TABLAS[TAB],R=T.rows().slice(-8).reverse();
+ $('dbv').innerHTML=`<tr>${T.cols.map(c=>`<th>${c}</th>`).join('')}</tr>`+(R.length?R.map(r=>`<tr class="${r._new?'new':''}">${T.cols.map(c=>`<td>${cell(r[c],c)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${T.cols.length}" style="color:var(--mut)">Sin filas todavía</td></tr>`);
+ for(const r of T.rows())delete r._new;S.newRows[TAB]=0;
+}
+$('dbt').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;renderDB()});
+
+/* ---- registro de huella ---- */
+$('eGo').onclick=async()=>{
+ if(S.busy||S.enrolling)return;const n=$('eNom').value.trim();if(!n){$('eNom').focus();return}
+ S.busy=true;resetSteps('esteps');
+ const id=Math.max(...S.socios.map(s=>s.id))+1;
+ step('esteps',1,'run','Creando socio…');await sleep(500);
+ S.socios.push({id,nombre:n,plan:'Mensual'});addRow('socios',S.socios.at(-1));
+ const m={id:S.nextM++,socio_id:id,plan:'Mensual',desde:new Date(NOW),hasta:new Date(+NOW+30*DAY),monto:250};S.membresias.push(m);addRow('membresias',m);
+ step('esteps',1,'ok',`${n} queda como socio ${id}, plan Mensual hasta el ${fd(m.hasta)}.`);await sleep(500);
+ if(!S.online){step('esteps',2,'bad','El lector está sin conexión. Activa el internet para registrar la huella.');S.busy=false;return}
+ step('esteps',2,'run','Enviando la orden al lector…');const c={id:S.nextC++,lector_id:'ENTRADA-1',comando:`ENROLL_FP PIN=${id}`,estado:'enviado',creado:new Date(NOW),confirmado:null};S.comandos.push(c);addRow('comandos_lector',c);await sleep(800);
+ step('esteps',2,'ok',`El lector recibió: registrar la huella del socio ${id}.`);
+ S.enrolling={id,n,c,taps:0};S.busy=false;$('eTap').disabled=false;
+ step('esteps',3,'run','Esperando el dedo: 0 de 3. Toca el lector o el botón.');screen('wait',`Registro socio ${id}\nDedo 1 de 3`);
+ document.getElementById('simulador').scrollIntoView({block:'nearest'});
+};
+async function enrollTap(){
+ const E=S.enrolling;if(!E||S.busy)return;S.busy=true;$('sensor').classList.add('scan');await sleep(450);$('sensor').classList.remove('scan');
+ E.taps++;
+ if(E.taps<3){step('esteps',3,'run',`Lectura ${E.taps} de 3 correcta. Retire y vuelva a poner el dedo.`);screen('wait',`Registro socio ${E.id}\nDedo ${E.taps+1} de 3`);S.busy=false;return}
+ step('esteps',3,'ok','Las 3 lecturas coinciden.');screen('ok','Huella registrada');await sleep(600);
+ step('esteps',4,'ok','El lector guarda la huella como un código cifrado y avisa al sistema.');E.c.estado='ok';E.c.confirmado=new Date(NOW);
+ S.huellas.push({socio_id:E.id,lector_id:'ENTRADA-1',registrada_en:new Date(NOW)});addRow('huellas',S.huellas.at(-1));S.lector[E.id]=true;await sleep(500);
+ step('esteps',5,'ok',`${E.n} ya aparece en el simulador de arriba. Pruébalo.`);alerta('huella','ok',E.id,`Huella registrada: <b>${esc(E.n)}</b> (socio ${E.id}).`);
+ S.sel=E.id;S.enrolling=null;$('eTap').disabled=true;renderWho();S.busy=false;setTimeout(()=>{if(!S.busy&&!S.enrolling)screen('','Coloque su dedo')},1800);
+}
+$('eTap').onclick=()=>enrollTap();
+
+/* ---- tablas y SQL ---- */
+const CARDS=[
+ ['socios','existente',[['id','número de socio'],['nombre',''],['ci',''],['telefono','para avisos'],['activo','']],'Cada socio tiene un número, el mismo que usa el lector.'],
+ ['membresias','existente',[['socio_id','→ socios'],['plan',''],['desde',''],['hasta','vencimiento'],['monto','']],'De aquí sale si el socio está al día.'],
+ ['lectores','nueva',[['id','ENTRADA-1'],['numero_serie','del aparato'],['ultima_conexion','para saber si está en línea']],'Uno por cada lector del gimnasio o sucursal.'],
+ ['huellas','nueva',[['socio_id','→ socios'],['lector_id','→ lectores'],['registrada_en','']],'Solo indica quién tiene huella registrada. La huella vive en el lector.'],
+ ['asistencias','ampliada',[['socio_id','→ socios'],['lector_id','→ lectores'],['fecha_hora',''],['resultado','permitido / denegado / desconocido'],['metodo','huella / manual / QR']],'Cada entrada o intento.'],
+ ['comandos_lector','nueva',[['lector_id','→ lectores'],['comando','habilitar, deshabilitar, registrar huella'],['estado','pendiente / enviado / ok'],['confirmado','']],'Órdenes del sistema al lector. Si no hay internet, esperan.'],
+ ['alertas','nueva',[['tipo','vencida, por vencer, desconocido…'],['socio_id','→ socios'],['mensaje',''],['vista','sí / no']],'Lo que aparece en recepción y en el celular del dueño.']
+];
+$('cards').innerHTML=CARDS.map(c=>`<div class="tb"><h4>${c[0]}<small>${c[1]}</small></h4><ul>${c[2].map(x=>`<li>${x[0]}<span>${esc(x[1])}</span></li>`).join('')}</ul><p>${esc(c[3])}</p></div>`).join('');
+$('sql').textContent=`-- Tablas para el ingreso con huella (Supabase / PostgreSQL)
+create table lectores (
+  id               text primary key,          -- 'ENTRADA-1'
+  numero_serie     text unique not null,      -- número de serie del aparato
+  sucursal         text,
+  ultima_conexion  timestamptz
+);
+
+create table huellas (                        -- solo el vínculo; la huella queda en el lector
+  socio_id       bigint references socios(id) on delete cascade,
+  lector_id      text   references lectores(id),
+  registrada_en  timestamptz default now(),
+  primary key (socio_id, lector_id)
+);
+
+create table asistencias (
+  id          bigserial primary key,
+  socio_id    bigint references socios(id),
+  lector_id   text   references lectores(id),
+  fecha_hora  timestamptz not null,
+  resultado   text not null check (resultado in ('permitido','denegado','desconocido')),
+  metodo      text not null default 'huella'  -- huella / manual / qr
+);
+create index on asistencias (fecha_hora desc);
+
+create table comandos_lector (
+  id          bigserial primary key,
+  lector_id   text references lectores(id),
+  comando     text not null,
+  estado      text not null default 'pendiente' check (estado in ('pendiente','enviado','ok','error')),
+  creado      timestamptz default now(),
+  confirmado  timestamptz
+);
+
+create table alertas (
+  id        bigserial primary key,
+  tipo      text not null,                     -- vencida, por_vencer, desconocido, sin_conexion
+  socio_id  bigint references socios(id),
+  mensaje   text not null,
+  vista     boolean default false,
+  creado    timestamptz default now()
+);
+
+-- Estado de cada socio según su última membresía
+create view socio_estado as
+select s.id, s.nombre, max(m.hasta) as hasta, max(m.hasta) >= current_date as al_dia
+from socios s left join membresias m on m.socio_id = s.id
+group by s.id, s.nombre;
+
+-- Seguridad: solo el personal del gimnasio con sesión iniciada puede leer y escribir.
+alter table asistencias enable row level security;
+alter table comandos_lector enable row level security;
+alter table alertas enable row level security;
+-- El servidor puente usa una clave privada guardada en el servidor, nunca en la página.
+
+-- Revisión nocturna (00:05): deshabilitar en el lector a los vencidos
+-- insert into comandos_lector (lector_id, comando)
+-- select 'ENTRADA-1', 'DATA UPDATE USERINFO PIN=' || id || ' Habilitado=0'
+-- from socio_estado where not al_dia;`;
+
+init();
+</script>
+</body>
+</html>
