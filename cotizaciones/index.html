@@ -114,6 +114,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 .tabs{display:flex;gap:4px;margin:-6px 0 22px;border-bottom:1px solid rgb(255 255 255/.18)}
 .tabs a{color:#b9d8cf;text-decoration:none;font-weight:600;padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs a:hover{color:#fff}.tabs a[aria-current=page]{color:#fff;border-bottom-color:#2fc79e}
+.tabs a{white-space:nowrap}@media(max-width:640px){.tabs{overflow-x:auto;scrollbar-width:none}.tabs a{padding:10px 10px}}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
 .lk{display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none;border-top:4px solid var(--g)}
 .lk:hover{border-color:var(--g);background:var(--pan)}
@@ -127,6 +128,115 @@ label>input,label>select,label>textarea{margin-top:4px}
 .lgrp{margin:30px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
 @media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){border-left:0;padding-left:0}.calc,.g3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--rule)}}
+/* ---- Pestaña Planes (tipos de sistema) ---- */
+#planes:fullscreen{background:var(--bg);overflow:auto;padding:28px max(4vw,16px)}
+.tp-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tp-sw{display:inline-flex;background:var(--pan);border:1px solid var(--rule);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.tp-sw button{min-height:40px;border:0;background:none;border-radius:999px;padding:0 20px;color:var(--mut)}
+.tp-sw button[aria-pressed=true]{background:var(--g);color:#fff}
+.tp-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tp-ctl select{min-height:40px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
+.tp-ctl label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.tp-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+.tp-stage{position:relative;padding-bottom:26px}
+.tp-info h2{font:700 30px/1.1 Saira,Inter,sans-serif;margin:0}
+.tp-info .tp-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sl);margin-bottom:4px}
+.tp-info .tp-for{color:var(--mut);margin:6px 0 14px}
+.tp-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--pan);margin-bottom:16px}
+.tp-price b{font:700 30px/1 Saira,Inter,sans-serif}
+.tp-price span{color:var(--mut);font-size:14px}
+.tp-price small{flex-basis:100%;color:var(--mut)}
+.tp-flow{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:0}
+.tp-flow li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;position:relative;padding-bottom:14px}
+.tp-flow li:not(:last-child)::before{content:"";position:absolute;left:19px;top:40px;bottom:0;border-left:2px dashed var(--rule)}
+.tp-flow i{width:40px;height:40px;border-radius:50%;background:var(--pan);border:1px solid var(--rule);display:grid;place-items:center;color:var(--sl)}
+.tp-flow i svg{width:21px;height:21px}
+.tp-flow b{display:block;font-size:15px}.tp-flow span{color:var(--mut);font-size:14px}
+.tp-warn{font-size:14px;padding:10px 12px;border-left:3px solid #d99a2b;background:light-dark(#fdf5e6,#2a2414);border-radius:4px;margin:0}
+.tp-ok{border-left-color:var(--g);background:var(--pan)}
+.tp-cmp{width:100%;border-collapse:collapse;margin-top:34px;font-size:15px}
+.tp-cmp th,.tp-cmp td{padding:11px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.tp-cmp thead th{font:700 18px Saira,Inter,sans-serif;border-bottom:2px solid var(--ink)}
+.tp-cmp thead th small{display:block;font:500 12px Inter,sans-serif;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.tp-cmp tbody th{color:var(--mut);font-weight:600;width:20%}
+.tp-cmp .on{background:var(--pan)}
+.tp-cmp tfoot td{font-weight:700}
+.tp-adj{margin-top:24px;border:1px solid var(--rule);border-radius:8px;padding:12px 16px}
+.tp-adj summary{cursor:pointer;font-weight:600}
+.tp-adj .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.tp-adj fieldset{border:1px solid var(--rule);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.tp-adj label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.tp-adj input{min-height:38px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
+/* maquetas */
+.mk{font:12px/1.4 system-ui,sans-serif;color:#222;border-radius:10px;overflow:hidden;box-shadow:0 18px 50px rgb(0 0 0/.22);background:#fff}
+.mk *{box-sizing:border-box}
+.mk-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#e8e8e8}
+.mk-bar i{width:9px;height:9px;border-radius:50%;background:#c9c9c9}
+.mk-bar i:nth-child(1){background:#ef6b5e}.mk-bar i:nth-child(2){background:#f4bf4f}.mk-bar i:nth-child(3){background:#61c454}
+.mk-url{flex:1;margin-left:8px;background:#fff;border-radius:5px;padding:3px 9px;color:#666;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-url b{color:#1a7f37;font-weight:600}
+.mk-body{display:flex;min-height:330px}
+.mk-chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.c0{background:#dcf5e8;color:#11734b}.c1{background:#fff1d6;color:#9a6200}.c2{background:#fde2df;color:#b4352a}
+.mk table{width:100%;border-collapse:collapse}
+.mk td,.mk th{padding:6px 8px;text-align:left;border-bottom:1px solid #eee;font-size:11.5px}
+.mk th{font-size:10.5px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+/* básico */
+.mk.b .mk-main{flex:1;padding:14px 16px;background:#fafafa;font-family:Arial,sans-serif}
+.mk.b h4{margin:0 0 10px;font:700 15px Arial,sans-serif;color:#333}
+.mk.b .bt{display:inline-block;background:#e9e9e9;border:1px solid #bbb;border-radius:3px;padding:3px 10px;margin:0 6px 10px 0;font-size:11px}
+.mk.b table{background:#fff;border:1px solid #ccc}
+.mk.b td,.mk.b th{border:1px solid #ddd}
+.mk.b .ft{margin-top:12px;font-size:10.5px;color:#777;border-top:1px solid #ddd;padding-top:8px}
+/* medio y pro */
+.mk-side{width:24%;min-width:96px;padding:14px 10px;color:#cfe7df;display:flex;flex-direction:column;gap:4px}
+.mk-side .lg{display:flex;align-items:center;gap:7px;color:#fff;font-weight:800;font-size:12.5px;margin-bottom:12px}
+.mk-side .lg i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px}
+.mk-side a{color:inherit;text-decoration:none;padding:6px 8px;border-radius:6px;font-size:11.5px}
+.mk-side a.on{background:rgb(255 255 255/.14);color:#fff}
+.mk-main{flex:1;padding:14px 16px;background:#f5f7f6}
+.mk-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.mk-hd h4{margin:0;font-size:15px}
+.mk-hd .u{display:flex;align-items:center;gap:6px;font-size:11px;color:#666}
+.mk-av{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:700;border:2px solid #fff;margin-left:-6px}
+.mk-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mk-kp div{background:#fff;border-radius:9px;padding:9px 10px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.mk-kp span{display:block;font-size:10px;color:#888}
+.mk-kp b{font-size:16px}
+.mk-kp em{font-style:normal;font-size:10px;color:#11734b;margin-left:4px}
+.mk-card{background:#fff;border-radius:9px;padding:6px 8px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.mk.m .mk-side{background:#0b5d4b}.mk.m .lg i{background:#2fc79e}
+.mk.p .mk-side{background:linear-gradient(180deg,#141b2e,#0c1120)}.mk.p .lg i{background:linear-gradient(135deg,#7c5cff,#2fc7c0)}
+.mk.p .mk-main{background:#f3f4f9}
+.mk-sel{border:1px solid #dde;border-radius:6px;padding:3px 8px;font-size:11px;background:#fff}
+.mk-bell{position:relative;width:24px;height:24px;border-radius:50%;background:#fff;display:inline-grid;place-items:center;border:1px solid #e3e3ef}
+.mk-bell::after{content:"3";position:absolute;top:-5px;right:-5px;background:#e5484d;color:#fff;font-size:9px;border-radius:99px;padding:0 4px}
+.mk-row2{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px}
+.mk-chart{background:#fff;border-radius:9px;padding:9px 10px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.mk-chart span{font-size:10px;color:#888}
+.mk-bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:6px}
+.mk-bars i{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#7c5cff,#5b8cff)}
+.mk-bars i.d{background:#dfe2f0}
+.mk-act{display:flex;gap:6px;margin-top:8px}
+.mk-act span{font-size:10.5px;border:1px solid #dde;border-radius:6px;padding:3px 8px;background:#fff}
+.mk-ul{list-style:none;margin:6px 0 0;padding:0;font-size:11px}
+.mk-ul li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f5}
+/* celular */
+.mk-ph{position:absolute;right:-8px;bottom:0;width:31%;max-width:170px;min-width:120px;border-radius:22px;background:#111;padding:7px;box-shadow:0 18px 40px rgb(0 0 0/.35)}
+.mk-ph .scr{border-radius:16px;overflow:hidden;background:#f5f7f6;font:11px/1.35 system-ui,sans-serif;color:#222;min-height:250px}
+.mk-ph .ph-hd{padding:12px 10px 10px;color:#fff;font-weight:700;font-size:12px}
+.mk-ph .ph-k{margin:8px;background:#fff;border-radius:9px;padding:8px}
+.mk-ph .ph-k span{display:block;font-size:9.5px;color:#888}.mk-ph .ph-k b{font-size:15px}
+.mk-ph .ph-l{margin:0 8px;background:#fff;border-radius:9px;padding:2px 8px}
+.mk-ph .ph-l div{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 0;border-bottom:1px solid #eee;font-size:10.5px}
+.mk-ph .ph-l div:last-child{border:0}
+.tp-badge{position:absolute;left:12px;bottom:0;background:var(--hd);color:#fff;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:99px}
+.tp-ctl select{width:auto}
+.tp-ctl input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--g)}
+.tp-stage .mk.m,.tp-stage .mk.p{margin-right:17%}
+.tp-stage .mk-ph{right:0;bottom:6px;width:30%}
+@media(max-width:960px){.tp-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.mk-side{display:none}.mk-ph{display:none}.tp-stage .mk.m,.tp-stage .mk.p{margin-right:0}.tp-adj .g3{grid-template-columns:minmax(0,1fr)}.tp-cmp{font-size:13px}.tp-cmp th,.tp-cmp td{padding:8px 6px}.tp-cmp tbody th{width:auto}.tp-sw button{padding:0 14px}.mk-kp b{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.drawer,.ribbon i{transition:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
@@ -135,7 +245,7 @@ label>input,label>select,label>textarea{margin-top:4px}
     <svg viewBox="95 10 1580 495" aria-hidden="true"><path fill="#0b846b" d="M622 18C640 80 690 105 740 107L860 108C910 110 935 125 936 155L132 155A31 31 0 0 0 132 218L1155 218A36 36 0 0 1 1155 290L346 290A30 30 0 0 0 346 351L943 351C930 390 905 402 880 405L720 412C680 415 645 440 615 498L1100 500C1170 500 1225 478 1272 437C1282 430 1290 427 1300 427L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91L1315 91C1300 91 1290 88 1285 82C1235 35 1180 16 1100 16Z"/><path fill="#0a7360" d="M1602 91L1397 428L1620 428C1655 428 1666 412 1666 380L1668 140C1668 103 1655 90 1605 91Z"/></svg>
     <div class="wm">POWER LOGIC<small>SOLUTIONS</small></div>
   </div>
-  <nav class="tabs" aria-label="Secciones"><a href="#" data-tab="cot">Cotizaciones</a><a href="#cupones" data-tab="cup">Cupones</a><a href="#sistemas" data-tab="sis">Mis páginas</a></nav>
+  <nav class="tabs" aria-label="Secciones"><a href="#" data-tab="cot">Cotizaciones</a><a href="#planes" data-tab="pla">Planes</a><a href="#cupones" data-tab="cup">Cupones</a><a href="#sistemas" data-tab="sis">Mis páginas</a></nav>
   <div id="cotHead">
   <div class="top">
     <div><h1>Seguimiento de órdenes y cotizaciones</h1>
@@ -149,8 +259,24 @@ label>input,label>select,label>textarea{margin-top:4px}
   <div class="pipe"><div class="ribbon" id="ribbon" aria-hidden="true"></div><div class="legend" id="legend"></div></div>
   </div>
   <div id="cupHead" hidden><h1>Cupones de descuento</h1><p class="sub">Crea cupones, descarga su PDF y sigue cuáles están pendientes y cuáles se usaron. El estado se actualiza solo según las cotizaciones donde se usan.</p></div>
+  <div id="plaHead" hidden><h1>Tipos de sistema</h1><p class="sub">Muéstrale al cliente la diferencia entre el sistema Básico, Medio y Pro: cómo se ve, cómo funciona y cuánto cuesta.</p></div>
   <div id="sisHead" hidden><h1>Mis páginas</h1><p class="sub">Accesos directos a todos los sistemas y páginas de Power Logic Solutions. Se abren en una pestaña nueva.</p></div>
 </div></header>
+<section class="band" id="planes" hidden><div class="wrap">
+  <div class="tp-top">
+    <div class="tp-sw" id="tpSw" role="group" aria-label="Tipo de sistema"><button type="button" data-p="b">Básico</button><button type="button" data-p="m">Medio</button><button type="button" data-p="p">Pro</button></div>
+    <div class="tp-ctl"><select id="tpEj" aria-label="Ejemplo de negocio"><option value="gym">Ejemplo: Gimnasio</option><option value="dental">Ejemplo: Consultorio</option><option value="tienda">Ejemplo: Tienda</option></select><label><input type="checkbox" id="tpPre"> Mostrar precios</label><button type="button" class="sm" id="tpFull">Pantalla completa</button></div>
+  </div>
+  <div class="tp-main"><div class="tp-stage" id="tpStage"></div><div class="tp-info" id="tpInfo"></div></div>
+  <div style="overflow-x:auto"><table class="tp-cmp" id="tpCmp"></table></div>
+  <details class="tp-adj"><summary>Ajustar precios</summary><p class="muted" style="margin:8px 0 0;font-size:14px">Los cambios se guardan en este navegador y se ven al instante.</p>
+    <form id="tpAdjF" onsubmit="return false"><div class="g3">
+      <fieldset><legend>Básico</legend><label>Pago inicial (Bs)<input id="tpIb" type="number" min="0" step="50"></label><label>Mensualidad (Bs)<input id="tpMb" type="number" min="0" step="10"></label><label>Nota<input id="tpNb"></label></fieldset>
+      <fieldset><legend>Medio</legend><label>Pago inicial (Bs)<input id="tpIm" type="number" min="0" step="50"></label><label>Mensualidad (Bs)<input id="tpMm" type="number" min="0" step="10"></label><label>Nota<input id="tpNm"></label></fieldset>
+      <fieldset><legend>Pro</legend><label>Pago inicial (Bs)<input id="tpIp" type="number" min="0" step="50"></label><label>Mensualidad (Bs)<input id="tpMp" type="number" min="0" step="10"></label><label>Nota<input id="tpNp"></label></fieldset>
+    </div><button type="button" class="sm" id="tpReset" style="margin-top:12px">Volver a los precios originales</button></form>
+  </details>
+</div></section>
 <section class="band" id="sistemas" hidden><div class="wrap">
   <h2 class="lgrp" style="margin-top:0">Empresa</h2>
   <div class="links">
@@ -668,9 +794,83 @@ $('impFile').onchange=async()=>{const f=$('impFile').files[0];if(!f)return;
 }
 </script>
 <script>
+/* ---- Pestaña Planes: Básico, Medio y Pro ---- */
+(()=>{const $=id=>document.getElementById(id);if(!$('planes'))return;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EJ={
+ gym:{nom:'Gimnasio',neg:'Iron Gym',ent:'Socios',ini:'G',cols:['Socio','Plan','Estado'],
+  rows:[['Carla Rojas','Mensual','Al día'],['Jorge Pérez','Trimestral','Vence en 3 días'],['Ana Méndez','Mensual','Vencido']],
+  kp:[['Socios activos','148','+6%'],['Cobrado del mes','Bs 18.450','+12%'],['Entradas hoy','63','+4%']],
+  menu:['Inicio','Socios','Pagos','Asistencia','Ventas','Reportes'],ph:'Entradas hoy',chart:'Ingresos por mes'},
+ dental:{nom:'Consultorio',neg:'Sonrisa Dental',ent:'Pacientes',ini:'S',cols:['Paciente','Cita','Estado'],
+  rows:[['María López','Limpieza 10:00','Confirmada'],['Luis Vargas','Endodoncia 11:30','Por confirmar'],['Sofía Ríos','Control 15:00','Debe Bs 300']],
+  kp:[['Citas hoy','12','+2'],['Cobrado del mes','Bs 22.300','+9%'],['Por cobrar','Bs 4.150','-5%']],
+  menu:['Inicio','Agenda','Pacientes','Cobros','Doctores','Reportes'],ph:'Citas hoy',chart:'Cobros por mes'},
+ tienda:{nom:'Tienda',neg:'Moda Andina',ent:'Productos',ini:'M',cols:['Producto','Stock','Estado'],
+  rows:[['Polera básica','24 u.','Disponible'],['Jean clásico','6 u.','Stock bajo'],['Gorra bordada','0 u.','Agotado']],
+  kp:[['Ventas hoy','Bs 2.340','+18%'],['Productos','312','+10'],['Stock bajo','9','-3']],
+  menu:['Inicio','Ventas','Productos','Inventario','Caja','Reportes'],ph:'Ventas hoy',chart:'Ventas por mes'}
+};
+const DEFP={b:{ini:1500,mes:0,nota:'Mantenimiento opcional: Bs 120 al mes'},m:{ini:2500,mes:250,nota:'Pago anual: 2 meses gratis'},p:{ini:3500,mes:450,nota:'Pago anual: 2 meses gratis'}};
+const LS='pls-planes';let S=Object.assign({plan:'m',ej:'gym',precios:true,P:JSON.parse(JSON.stringify(DEFP))},JSON.parse(localStorage.getItem(LS)||'{}'));
+for(const k of 'bmp')S.P[k]=Object.assign({},DEFP[k],S.P?.[k]);
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const bs=n=>'Bs '+Number(n||0).toLocaleString('es-BO');
+const IC={
+ pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M2 20h20"/></svg>',
+ disk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+ usb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 13v3a6 6 0 0 0 12 0v-3"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 0 5 2 5 5"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg>'
+};
+const PL={
+ b:{n:'Básico',t:'Local',para:'Para empezar: un negocio pequeño con una sola computadora.',
+  flow:[['pc','Se instala en una computadora','Se abre desde el navegador, como una página.'],['disk','Los datos se guardan en esa computadora','Funciona sin internet.'],['usb','Respaldo manual','El cliente descarga un archivo y lo guarda en USB o en su correo.']],
+  warn:'Si se formatea o se cambia la computadora sin respaldo, se pierden los datos.',ok:false},
+ m:{n:'Medio',t:'Nube',para:'El más elegido: el dueño revisa todo desde su celular.',
+  flow:[['phone','Entra desde la compu o el celular','Cada persona con su usuario y contraseña.'],['cloud','Los datos se guardan en la nube','En una base de datos segura; no se pierden si se daña la compu.'],['moon','Respaldo automático cada noche','Sin que nadie tenga que acordarse.'],['users','Hasta 3 usuarios con permisos','Ej.: dueño ve todo, recepción solo cobra y registra.']],
+  warn:'Necesita internet. Si se corta, se puede seguir con los datos del celular.',ok:true},
+ p:{n:'Pro',t:'Nube Plus',para:'Para negocios que crecen: varias personas y sucursales.',
+  flow:[['users','Usuarios ilimitados con roles','Dueño, administración, recepción, encargados…'],['shop','Hasta 2 sucursales','Cada sucursal con sus datos y el dueño ve el total.'],['globe','Dirección propia','www.tunegocio.com, con el nombre del negocio.'],['chart','Tablero con gráficos','Ingresos, tendencias y reportes en PDF y Excel.'],['cloud','Nube Pro con respaldo diario','Más capacidad y copias de seguridad diarias.']],
+  warn:'Diseño a medida con los colores y el logo del negocio.',ok:true}
+};
+const chip=(t,k)=>`<span class="mk-chip c${k}">${esc(t)}</span>`;
+function mkB(e){return `<div class="mk b"><div class="mk-bar"><i></i><i></i><i></i><div class="mk-url">Archivo local · ${esc(e.neg.toLowerCase().replace(/\s+/g,'-'))}.html</div></div><div class="mk-body"><div class="mk-main"><h4>${esc(e.neg)} - ${esc(e.ent)}</h4><span class="bt">+ Nuevo</span><span class="bt">Buscar</span><span class="bt">Descargar respaldo</span><table><tr>${e.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${e.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table><p class="ft">Guardado en esta computadora · Último respaldo: hace 6 días</p></div></div></div>`}
+function side(e,ini){return `<div class="mk-side"><div class="lg"><i>${esc(ini)}</i>${esc(e.neg)}</div>${e.menu.map((m,i)=>`<a class="${i?'':'on'}">${esc(m)}</a>`).join('')}</div>`}
+function phone(e,bg){return `<div class="mk-ph" aria-hidden="true"><div class="scr"><div class="ph-hd" style="background:${bg}">${esc(e.neg)}</div><div class="ph-k"><span>${esc(e.ph)}</span><b>${esc(e.kp[0][1])}</b></div><div class="ph-l">${e.rows.map((r,i)=>`<div><span>${esc(r[0])}</span>${chip(r[2],i)}</div>`).join('')}</div></div></div>`}
+function mkM(e){return `<div class="mk m"><div class="mk-bar"><i></i><i></i><i></i><div class="mk-url">🔒 power-logic-solution.github.io/<b>${esc(e.neg.toLowerCase().replace(/\s+/g,'-'))}</b></div></div><div class="mk-body">${side(e,e.ini)}<div class="mk-main"><div class="mk-hd"><h4>Inicio</h4><span class="u">Recepción <span class="mk-av" style="background:#0b846b;margin:0">R</span></span></div><div class="mk-kp">${e.kp.map(k=>`<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b></div>`).join('')}</div><div class="mk-card"><table><tr>${e.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${e.rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${chip(r[2],i)}</td></tr>`).join('')}</table></div></div></div></div>${phone(e,'#0b5d4b')}`}
+function mkP(e){const h=[38,52,45,60,58,72,66,80,74,88,95,100];return `<div class="mk p"><div class="mk-bar"><i></i><i></i><i></i><div class="mk-url">🔒 www.<b>${esc(e.neg.toLowerCase().replace(/\s+/g,''))}</b>.com</div></div><div class="mk-body">${side(e,e.ini)}<div class="mk-main"><div class="mk-hd"><h4>Tablero</h4><span class="u"><span class="mk-sel">Sucursal: Todas ▾</span><span class="mk-bell"></span><span style="padding-left:6px"><span class="mk-av" style="background:#7c5cff">D</span><span class="mk-av" style="background:#2fc7c0">A</span><span class="mk-av" style="background:#f59e0b">R</span><span class="mk-av" style="background:#64748b">+4</span></span></span></div><div class="mk-kp">${e.kp.map(k=>`<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b><em>${esc(k[2])}</em></div>`).join('')}</div><div class="mk-row2"><div class="mk-chart"><span>${esc(e.chart)} · últimos 12 meses</span><div class="mk-bars">${h.map((v,i)=>`<i class="${i<11?'':''}" style="height:${v}%"></i>`).join('')}</div></div><div class="mk-chart"><span>Por sucursal</span><ul class="mk-ul"><li><span>Centro</span><b>62%</b></li><li><span>Norte</span><b>38%</b></li></ul><div class="mk-act"><span>PDF</span><span>Excel</span></div></div></div><div class="mk-card"><table><tr>${e.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Sucursal</th></tr>${e.rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${chip(r[2],i)}</td><td>${i%2?'Norte':'Centro'}</td></tr>`).join('')}</table></div></div></div></div>${phone(e,'linear-gradient(135deg,#7c5cff,#2fc7c0)')}`}
+const price=k=>{const p=S.P[k];return `<b>${bs(p.ini)}</b><span>pago inicial</span>${Number(p.mes)?`<span>+ <strong>${bs(p.mes)}</strong> al mes</span>`:'<span>· sin mensualidad</span>'}${p.nota?`<small>${esc(p.nota)}</small>`:''}`};
+function render(){
+ const e=EJ[S.ej]||EJ.gym,k=S.plan,pl=PL[k];
+ for(const b of document.querySelectorAll('#tpSw button'))b.setAttribute('aria-pressed',b.dataset.p===k);
+ $('tpEj').value=S.ej;$('tpPre').checked=S.precios;
+ $('tpStage').innerHTML=(k==='b'?mkB(e):k==='m'?mkM(e):mkP(e))+`<span class="tp-badge">${k==='b'?'Solo en 1 computadora':k==='m'?'Compu + celular':'Compu + celular + sucursales'}</span>`;
+ $('tpInfo').innerHTML=`<span class="tp-tag">Plan ${esc(pl.t)}</span><h2>${esc(pl.n)}</h2><p class="tp-for">${esc(pl.para)}</p>${S.precios?`<div class="tp-price">${price(k)}</div>`:''}<h3 style="margin:0 0 10px;font-size:16px">Cómo funciona</h3><ol class="tp-flow">${pl.flow.map(f=>`<li><i>${IC[f[0]]}</i><div><b>${esc(f[1])}</b><span>${esc(f[2])}</span></div></li>`).join('')}</ol><p class="tp-warn${pl.ok?' tp-ok':''}">${esc(pl.warn)}</p>`;
+ const R=[['Dónde se usa','1 computadora','Computadora y celulares','Computadora, celulares y 2 sucursales'],['Internet','No necesita','Necesita','Necesita'],['Usuarios','1','Hasta 3, con permisos','Ilimitados, con roles'],[e.ent,'Hasta 150','Hasta 300','Más de 300'],['Respaldo','Manual (descargar archivo)','Automático cada noche','Automático diario'],['Diseño','Estándar','Moderno, con el nombre del negocio','A medida, con logo y colores + tablero con gráficos'],['Dirección web','Se abre en la computadora','Enlace de Power Logic','Dominio propio (www.tunegocio.com)']];
+ const ci=k==='b'?1:k==='m'?2:3;
+ $('tpCmp').innerHTML=`<thead><tr><th></th>${['b','m','p'].map((x,i)=>`<th class="${i+1===ci?'on':''}"><small>${esc(PL[x].t)}</small>${esc(PL[x].n)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><th>${esc(r[0])}</th>${r.slice(1).map((c,i)=>`<td class="${i+1===ci?'on':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>${S.precios?`<tfoot><tr><th>Pago inicial</th>${['b','m','p'].map((x,i)=>`<td class="${i+1===ci?'on':''}">${bs(S.P[x].ini)}</td>`).join('')}</tr><tr><th>Mensualidad</th>${['b','m','p'].map((x,i)=>`<td class="${i+1===ci?'on':''}">${Number(S.P[x].mes)?bs(S.P[x].mes):'—'}</td>`).join('')}</tr></tfoot>`:''}`;
+}
+$('tpSw').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b)return;S.plan=b.dataset.p;save();render()});
+$('tpEj').onchange=ev=>{S.ej=ev.target.value;save();render()};
+$('tpPre').onchange=ev=>{S.precios=ev.target.checked;save();render()};
+$('tpFull').onclick=()=>{const s=$('planes');if(document.fullscreenElement)document.exitFullscreen();else if(s.requestFullscreen)s.requestFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{$('tpFull').textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'});
+const fillAdj=()=>{for(const k of 'bmp'){$('tpI'+k).value=S.P[k].ini;$('tpM'+k).value=S.P[k].mes;$('tpN'+k).value=S.P[k].nota}};
+$('tpAdjF').addEventListener('input',()=>{for(const k of 'bmp'){S.P[k]={ini:Math.max(0,+$('tpI'+k).value||0),mes:Math.max(0,+$('tpM'+k).value||0),nota:$('tpN'+k).value}}save();render()});
+$('tpReset').onclick=()=>{S.P=JSON.parse(JSON.stringify(DEFP));save();fillAdj();render()};
+fillAdj();render();
+})();
+</script>
+<script>
 (()=>{const $=id=>document.getElementById(id);
- const set=()=>{const t=location.hash==='#sistemas'?'sis':location.hash==='#cupones'?'cup':'cot';
-  $('cotHead').hidden=t!=='cot';document.querySelector('main').hidden=t!=='cot';$('sisHead').hidden=t!=='sis';$('sistemas').hidden=t!=='sis';$('cupHead').hidden=t!=='cup';$('cupones').hidden=t!=='cup';
+ const set=()=>{const t=location.hash==='#sistemas'?'sis':location.hash==='#cupones'?'cup':location.hash==='#planes'?'pla':'cot';
+  $('cotHead').hidden=t!=='cot';document.querySelector('main').hidden=t!=='cot';$('sisHead').hidden=t!=='sis';$('sistemas').hidden=t!=='sis';$('cupHead').hidden=t!=='cup';$('cupones').hidden=t!=='cup';$('plaHead').hidden=t!=='pla';$('planes').hidden=t!=='pla';
   if(t==='cup'&&window.renderCup)renderCup();
   for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}};
  document.querySelector('.tabs a[data-tab=cot]').addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',location.pathname+location.search);set()});
