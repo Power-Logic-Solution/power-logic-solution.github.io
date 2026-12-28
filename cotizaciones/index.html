@@ -123,6 +123,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 .cfigs{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}.cfigs div{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:12px 18px;min-width:160px}.cfigs b{display:block;font-size:28px;line-height:1.1}.cfigs span{color:var(--mut);font-size:14px}
 .cver{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}.cver input{max-width:240px;text-transform:uppercase}.cver select{width:auto;max-width:260px}.cver button,.cver select,.cver input{flex:0 0 auto}
 .cmsg{font-size:14px}.cmsg.ok{color:var(--g)}.cmsg.bad{color:var(--red)}.ccode{font-family:Consolas,'Courier New',monospace;font-weight:700;letter-spacing:.5px}
+.cupcalc{margin:10px 0;padding:12px 14px;border:2px solid var(--g);border-radius:10px;background:#f1f8f4}.cupcalc table{width:100%;border-collapse:collapse;font-size:15px}.cupcalc td{padding:3px 0}.cupcalc td+td{text-align:right;white-space:nowrap}.cupcalc .dto td{color:var(--g);font-weight:600}.cupcalc .fin td{border-top:1px solid #9cc7ae;font-weight:700;font-size:17px;padding-top:6px}.cupcalc .cap{font-size:13px;margin:0 0 6px;font-weight:600}
 #cupones tbody tr[data-id]{cursor:pointer}.cact{white-space:nowrap;text-align:right}.cact button{margin-left:6px;padding:4px 10px;font-size:13px}#cNuevoF label{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .cnote{background:var(--pan);padding:10px 14px;font-size:14px;margin:0 0 18px}.cnote[hidden]{display:none}
 .lgrp{margin:30px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
@@ -384,7 +385,7 @@ label>input,label>select,label>textarea{margin-top:4px}
     <fieldset><legend>Cupón de descuento</legend><div class="g">
       <label>Código del cupón<input id="cupCod" placeholder="Ej.: NAV27-XXXX-XX" style="text-transform:uppercase" autocomplete="off"></label>
       <label>Estado del cupón<select id="cupEst"><option value="reservado">Se usará en esta cotización</option><option value="usado">Usado</option></select></label>
-    </div><p class="small" id="cupMsg">Opcional. Si el cliente tiene un cupón, escribe aquí su código.</p><button type="button" id="cupApl" hidden>Aplicar 10% de descuento</button></fieldset>
+    </div><p class="small" id="cupMsg">Opcional. Si el cliente tiene un cupón, escribe aquí su código.</p><div id="cupCalc" class="cupcalc" hidden></div><button type="button" id="cupApl" hidden>Aplicar 10% de descuento</button></fieldset>
 
     <fieldset><legend>Fechas</legend><div class="g g3">
       <label>Fecha de cotización<input id="fCot" type="date"></label>
@@ -621,15 +622,16 @@ function setModo(m){for(const r of document.querySelectorAll('[name=modo]'))r.ch
 const r2=n=>Math.round(n*100)/100;
 function syncBruto(){readForm();const c=calc({...cur,modo:'ret'});$('bruto').value=num(cur.neto)?r2(c.bruto):''}
 for(const r of document.querySelectorAll('[name=modo]'))r.onchange=()=>{setModo(r.value);drawSum()};
-$('neto').addEventListener('input',()=>{syncBruto();drawSum()});
-$('bruto').addEventListener('input',()=>{const k=1-(num($('it').value)+num($('rc').value))/100;$('neto').value=$('bruto').value===''?'':r2(num($('bruto').value)*k);drawSum()});
+const cupMan=()=>{if(cur&&cur.cupNeto0){delete cur.cupNeto0;if($('cupCalc').dataset.ok==='1')$('cupApl').hidden=false}};
+$('neto').addEventListener('input',()=>{cupMan();syncBruto();drawSum()});
+$('bruto').addEventListener('input',()=>{cupMan();const k=1-(num($('it').value)+num($('rc').value))/100;$('neto').value=$('bruto').value===''?'':r2(num($('bruto').value)*k);drawSum()});
 for(const k of ['it','rc'])$(k).addEventListener('input',()=>{syncBruto();drawSum()});
 function drawItems(){
   $('items').innerHTML=cur.items.map((i,n)=>`<tr data-n="${n}"><td><input data-k="d" value="${esc(i.d)}" placeholder="Descripción" aria-label="Concepto"></td><td><input data-k="q" type="number" step="any" min="0" value="${esc(i.q)}" aria-label="Cantidad"></td><td><input data-k="p" type="number" step="0.01" min="0" value="${esc(i.p)}" aria-label="Precio unitario"></td><td class="n" data-imp>${esc(money(num(i.q)*num(i.p),cur.moneda))}</td><td><button type="button" class="del" aria-label="Quitar concepto">✕</button></td></tr>`).join('');
   drawSum();
 }
 function drawSum(){
-  readForm();const c=calc(cur),m=cur.moneda;
+  readForm();const c=calc(cur),m=cur.moneda;queueMicrotask(()=>{if($('cupCalc'))cupPreview()});
   if(c.modo==='ret'){$('sum').innerHTML=`<div><span>Monto bruto</span><span>${esc(money(c.bruto,m))}</span></div><div class="ret"><span>I.T. ${esc(num(cur.it))}%</span><span>−${esc(money(c.itv,m))}</span></div><div class="ret"><span>RC-IVA ${esc(num(cur.rc))}%</span><span>−${esc(money(c.rcv,m))}</span></div><div class="ret"><span>Total retenido</span><span>−${esc(money(c.ret,m))}</span></div><div class="tot"><span>Monto pagado</span><span>${esc(money(c.neto,m))}</span></div>`;$('venc').value=cur.fFac?fdate(addDays(cur.fFac,num(cur.credito))):'';return}
   $('sum').innerHTML=`<div><span>Subtotal</span><span>${esc(money(c.sub,m))}</span></div>`+(c.dsc?`<div><span>Descuento ${esc(num(cur.desc))}%</span><span>−${esc(money(c.dsc,m))}</span></div><div><span>Base gravable</span><span>${esc(money(c.base,m))}</span></div>`:'')+`<div><span>IVA ${esc(num(cur.iva))}%</span><span>${esc(money(c.iva,m))}</span></div>`+(c.ri?`<div><span>Ret. IVA ${esc(num(cur.retIva))}%</span><span>−${esc(money(c.ri,m))}</span></div>`:'')+(c.rr?`<div><span>Ret. ISR ${esc(num(cur.retIsr))}%</span><span>−${esc(money(c.rr,m))}</span></div>`:'')+`<div class="tot"><span>Total</span><span>${esc(money(c.tot,m))}</span></div>`;
   $('venc').value=cur.fFac?fdate(addDays(cur.fFac,num(cur.credito))):'';
@@ -724,14 +726,22 @@ h2{margin:3mm 0 1.5mm;font-size:15pt;color:#c62828}.msg{margin:0 0 3mm;font-size
 .code{border:1.5px dashed #0d8a6a;background:#eef8f4;border-radius:2mm;padding:2mm 4mm;display:flex;align-items:center;justify-content:space-between}.code small{font-size:8.5pt;color:#4b5a53;text-transform:uppercase;letter-spacing:.6px}.code b{font-family:Consolas,"Courier New",monospace;font-size:17pt;letter-spacing:1.5px;color:#0a6b52}
 ul{margin:0;padding-left:4.5mm;font-size:8.4pt;line-height:1.38;color:#33443c;flex:1}.bot{display:flex;gap:3mm;align-items:flex-end;margin-top:2.5mm}.qr{text-align:center;font-size:6.5pt;color:#4b5a53;line-height:1.15;flex:none}.qrs{width:17mm;height:17mm;display:block;margin:0 auto 1mm}.cut{border-top:1px dashed #9aa;position:relative;margin:0 -4mm}.cut span{position:absolute;left:50%;top:-2.6mm;transform:translateX(-50%);background:#fff;padding:0 2mm;font-size:8pt;color:#889}
 @media screen{body{background:#e8ecea}.sheet{background:#fff;margin:10px auto;box-shadow:0 1px 6px rgba(0,0,0,.15)}}</style></head><body>${pages.join('')}<script>addEventListener('load',()=>setTimeout(()=>print(),350))<\/script></body></html>`);w.document.close()}
-async function cupCheck(){const m=$('cupMsg'),c=$('cupCod').value;$('cupApl').hidden=true;if(!c.trim()){m.style.color='';m.textContent='Opcional. Si el cliente tiene un cupón, escribe aquí su código.';return null}
+async function cupCheck(){const m=$('cupMsg'),c=$('cupCod').value;$('cupApl').hidden=true;$('cupCalc').dataset.ok='';$('cupCalc').hidden=true;if(!c.trim()){m.style.color='';m.textContent='Opcional. Si el cliente tiene un cupón, escribe aquí su código.';return null}
   m.style.color='';m.textContent='Verificando código…';const k=await cupNum(c);if(cupNorm($('cupCod').value)!==cupNorm(c))return null;
   if(!k){m.style.color='var(--red)';m.textContent='Código no válido.';return false}const o=cupDe(k),i=cupInfo(k);
   if(o&&o.id!==cur?.id){m.style.color='var(--red)';m.textContent=`Este cupón ya está en “${o.nombre}” (${o.cupon.estado==='usado'?'usado':'se usará'}).`;return false}
   if(i.hasta&&today()>i.hasta&&!(cur?.cupon?.n===k)){m.style.color='var(--red)';m.textContent=`Este cupón venció el ${fLarga(i.hasta)}.`;return false}
   const ret=document.querySelector('[name=modo]:checked')?.value==='ret';
   m.style.color='var(--g)';m.textContent=`Cupón válido (${i.camp}): ${i.pct}% de descuento en ${i.aplica}.`+(ret?` Aplica el ${i.pct}% al monto del producto.`:'');
-  $('cupApl').textContent=`Aplicar ${i.pct}% de descuento`;$('cupApl').dataset.pct=i.pct;$('cupApl').hidden=ret||num($('desc').value)===i.pct;return k}
+  $('cupApl').textContent=`Aplicar ${i.pct}% de descuento`;$('cupApl').dataset.pct=i.pct;$('cupApl').hidden=ret?num(cur?.cupNeto0)>0:num($('desc').value)===i.pct;$('cupCalc').dataset.ok='1';cupPreview();return k}
+function cupPreview(){const box=$('cupCalc'),pct=num($('cupApl').dataset.pct);if(!box)return;if(!(pct>0)||!$('cupCod').value.trim()||box.dataset.ok!=='1'){box.hidden=true;return}
+  readForm();const m=cur.moneda,M=v=>esc(money(v,m)),row=(a,b,c='')=>`<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;let h='';
+  if(cur.modo==='ret'){const ap=num(cur.cupNeto0)>0,n0=ap?num(cur.cupNeto0):num(cur.neto);if(!(n0>0)){box.hidden=false;box.innerHTML=`<p class="cap">Escribe el monto para ver el descuento del ${esc(pct)}%.</p>`;return}
+    const c0=calc({...cur,neto:n0}),c1=calc({...cur,neto:n0*(1-pct/100)});
+    h=`<p class="cap">${ap?'Descuento aplicado':'Si aplicas el cupón'} (${esc(pct)}%)</p><table>`+row('Monto bruto sin descuento',M(c0.bruto))+row(`Descuento ${esc(pct)}%`,'−'+M(c0.bruto-c1.bruto),'dto')+row('Monto bruto con descuento',M(c1.bruto),'fin')+row('Líquido a recibir',`${M(c1.neto)} <span class="small">(antes ${M(c0.neto)})</span>`)+`</table>`}
+  else{const c0=calc({...cur,desc:0}),c1=calc({...cur,desc:pct});if(!(c0.sub>0)){box.hidden=false;box.innerHTML=`<p class="cap">Agrega los productos para ver el descuento del ${esc(pct)}%.</p>`;return}
+    const ap=num(cur.desc)===pct;h=`<p class="cap">${ap?'Descuento aplicado':'Si aplicas el cupón'} (${esc(pct)}%)</p><table>`+row('Subtotal sin descuento',M(c0.sub))+row(`Descuento ${esc(pct)}%`,'−'+M(c1.dsc),'dto')+row('Total sin descuento',M(c0.tot))+row('Total con descuento',M(c1.tot),'fin')+`</table>`}
+  box.innerHTML=h;box.hidden=false}
 async function cupRead(){const c=$('cupCod').value;if(!c.trim())return null;const k=await cupCheck();if(!k){toast('Revisa el código del cupón');$('cupCod').focus();return false}
   cupAprender(k,cupNorm(c));const est=$('cupEst').value,prev=cur.cupon?.n===k?cur.cupon:null;return{n:k,codigo:cupNorm(c),pct:cupInfo(k).pct,estado:est,fecha:est==='usado'?(prev?.estado==='usado'&&prev.fecha?prev.fecha:today()):''}}
 $('cCargaF').onsubmit=async e=>{e.preventDefault();const T=($('cCargaT').value.toUpperCase().match(/NAV27[-\s]?[A-Z0-9]{4}[-\s]?[A-Z0-9]{2}/g)||[]);if(!T.length){toast('No encontré códigos NAV27 en el texto');return}
@@ -739,7 +749,7 @@ $('cCargaF').onsubmit=async e=>{e.preventDefault();const T=($('cCargaT').value.t
   try{await cupGuardar();toast(`${ok} código${ok===1?'':'s'} guardado${ok===1?'':'s'}`+(mal?` · ${mal} no válido${mal===1?'':'s'}`:''));$('cCargaT').value=''}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
   $('cCargaB').disabled=false;$('cCargaB').textContent='Guardar códigos';renderCup()};
 $('cupCod').addEventListener('change',cupCheck);$('cupCod').addEventListener('input',()=>{clearTimeout(cupCheck.t);cupCheck.t=setTimeout(cupCheck,500)});
-$('cupApl').onclick=()=>{$('desc').value=$('cupApl').dataset.pct||10;drawSum();$('cupApl').hidden=true;toast('Descuento aplicado')};
+$('cupApl').onclick=()=>{const pct=num($('cupApl').dataset.pct)||10;readForm();if(cur.modo==='ret'){const n0=num(cur.neto);if(!(n0>0)){toast('Escribe primero el monto');return}cur.cupNeto0=n0;$('neto').value=Math.round(n0*(1-pct/100)*100)/100}else $('desc').value=pct;drawSum();$('cupApl').hidden=true;toast('Descuento aplicado')};
 
 /* ---------- attachments ---------- */
 const AK={cot:['aCot','application/pdf,image/*,.doc,.docx,.xlsx'],fac:['aFac','application/pdf,image/*'],xml:['aXml','.xml,text/xml'],ocd:['aOc','application/pdf,image/*']};
