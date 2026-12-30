@@ -17,6 +17,8 @@ input{width:100%;font:inherit;font-size:19px;padding:12px;border:1.5px solid var
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;cursor:pointer}.pri{background:var(--g);color:#fff;width:100%;margin-top:14px;font-size:17px}.sec{background:#e6ece9;color:var(--t)}
 h2{font-size:17px;margin:20px 4px 10px}.item{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px;margin-bottom:8px}.item .n{flex:1;min-width:0}.item .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .n small{color:var(--m);font-size:13px}.item .gv{font-weight:800;color:var(--g);white-space:nowrap;text-align:right}.item .gv.neg{color:var(--r)}.item .gv small{display:block;font-weight:600;color:var(--m);font-size:12px}
 .x{background:none;color:var(--m);padding:6px 8px;font-size:20px}.tot{display:flex;justify-content:space-between;padding:12px 4px;font-weight:700}.empty{color:var(--m);text-align:center;padding:16px}
+.pct{margin-top:14px}.adj{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}.adj button{font-size:24px;padding:0}.adj input{text-align:center}
+input[type=range]{width:100%;margin:10px 0 0;padding:0;border:0;accent-color:var(--g);height:28px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2b25;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:9}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips button{padding:6px 10px;font-size:14px;font-weight:600;background:#e6ece9;border-radius:20px}
 </style></head><body>
@@ -25,10 +27,8 @@ h2{font-size:17px;margin:20px 4px 10px}.item{display:flex;gap:10px;align-items:c
 <div class="card">
   <label for="nom">Producto</label><input id="nom" placeholder="Ej.: Zapatillas talla 40" autocomplete="off">
   <div class="f"><label for="pr">Precio real (de lista)</label><div class="unit"><input id="pr" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><span>Bs</span></div></div>
-  <div class="g2">
-    <div><label for="dc">Descuento al comprar</label><div class="unit"><input id="dc" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0"><span>%</span></div></div>
-    <div><label for="dv">Descuento al vender</label><div class="unit"><input id="dv" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0"><span>%</span></div></div>
-  </div>
+  <div class="pct"><label for="dc">Descuento al comprar</label><div class="adj"><button type="button" class="sec" data-s="dc" data-d="-5" aria-label="Bajar 5%">−</button><div class="unit"><input id="dc" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0"><span>%</span></div><button type="button" class="sec" data-s="dc" data-d="5" aria-label="Subir 5%">+</button></div><input type="range" id="rdc" min="0" max="100" step="1" value="0" aria-label="Descuento al comprar"></div>
+  <div class="pct"><label for="dv">Descuento al vender</label><div class="adj"><button type="button" class="sec" data-s="dv" data-d="-5" aria-label="Bajar 5%">−</button><div class="unit"><input id="dv" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="0"><span>%</span></div><button type="button" class="sec" data-s="dv" data-d="5" aria-label="Subir 5%">+</button></div><input type="range" id="rdv" min="0" max="100" step="1" value="0" aria-label="Descuento al vender"></div>
   <div class="f"><label for="ca">Cantidad</label><input id="ca" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
   <div class="res" id="res"></div>
   <button class="pri" id="save">Guardar producto</button>
@@ -59,10 +59,14 @@ function list(){if(!L.length){$('list').innerHTML='<div class="empty">Aún no gu
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
 const store=()=>localStorage.setItem(KEY,JSON.stringify(L));
 ['nom','pr','dc','dv','ca'].forEach(k=>$(k).addEventListener('input',draw));
+const syncR=()=>{for(const k of ['dc','dv'])$('r'+k).value=Math.min(100,num($(k).value))};
+for(const k of ['dc','dv']){$(k).addEventListener('input',syncR);$('r'+k).addEventListener('input',()=>{$(k).value=$('r'+k).value;draw()})}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;$(k).value=Math.max(0,Math.min(100,Math.round((num($(k).value)+num(b.dataset.d))*10)/10));syncR();draw()});
+const PK='pls-ganancias-pct';try{const p=JSON.parse(localStorage.getItem(PK)||'{}');if(p.dc!=null)$('dc').value=p.dc;if(p.dv!=null)$('dv').value=p.dv}catch{}syncR();
 $('save').onclick=()=>{const o=form();if(!(num(o.pr)>0)){toast('Escribe el precio real');$('pr').focus();return}
   if(edit!==null){L[edit]=o;edit=null;toast('Producto actualizado')}else{L.unshift(o);toast('Producto guardado')}store();list();
-  ['nom','pr','dc','dv'].forEach(k=>$(k).value='');$('ca').value=1;$('save').textContent='Guardar producto';draw();$('nom').focus()};
+  localStorage.setItem(PK,JSON.stringify({dc:o.dc,dv:o.dv}));['nom','pr'].forEach(k=>$(k).value='');$('ca').value=1;$('save').textContent='Guardar producto';draw();$('nom').focus()};
 $('list').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;if(confirm(`¿Borrar "${L[i].nom||'Producto'}"?`)){L.splice(i,1);store();list()}return}
-  const it=e.target.closest('.item');if(!it)return;edit=+it.dataset.i;const o=L[edit];for(const k of ['nom','pr','dc','dv','ca'])$(k).value=o[k]??'';$('save').textContent='Guardar cambios';draw();scrollTo({top:0,behavior:'smooth'})};
+  const it=e.target.closest('.item');if(!it)return;edit=+it.dataset.i;const o=L[edit];for(const k of ['nom','pr','dc','dv','ca'])$(k).value=o[k]??'';syncR();$('save').textContent='Guardar cambios';draw();scrollTo({top:0,behavior:'smooth'})};
 draw();list();
 </script></body></html>
