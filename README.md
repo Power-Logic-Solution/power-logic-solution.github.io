@@ -11,6 +11,7 @@ Página web para registrar proyectos y llevar cada orden hasta el cobro:
 Páginas publicadas:
 - Portafolio: https://power-logic-solution.github.io/ (archivos en la raíz: `index.html`, `contenido.js`, `fotos/`)
 - Cotizaciones: https://power-logic-solution.github.io/cotizaciones/ (carpeta `cotizaciones/`)
+- Mapa de objetivos: https://power-logic-solution.github.io/objetivos/ (carpeta `objetivos/`; cuadro mandala: 1 objetivo, 8 áreas y 8 pasos por área; los datos quedan en cada navegador)
 
 ## Guardar datos compartidos, con usuario y contraseña
 

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3d33">
+<title>Mapa de objetivos · Power Logic Solutions</title>
+<style>
+:root{color-scheme:light;--ink:#14231f;--mut:#566762;--line:#c9d6d1;--bg:#eef3f1;--card:#fff;--g:#0b846b;--gd:#0b3d33;--area:#cdebe1;--done:#e9f6f1}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+header,main{max-width:1320px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:22px;margin:0;margin-right:auto}
+button,select{font:inherit;font-size:15px;min-height:42px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--g)}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #f0a92e;outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar select{max-width:260px}
+details{position:relative}
+summary{list-style:none;cursor:pointer;min-height:42px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;font-size:15px}
+summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:46px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;width:230px;box-shadow:0 8px 24px rgb(11 61 51/.18)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none}
+.menu button:hover{background:var(--bg)}
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--mut);font-size:15px}
+.prog div{flex:1;height:8px;background:#d5e0dc;border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g)}
+.err{background:#fbe7e7;color:#7f1d1d;border-radius:8px;padding:10px 14px;margin:12px 0 0}
+.tabla{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:40px}
+.bloque{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(78px,auto);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bloque.centro{border:2px solid var(--gd);background:var(--gd)}
+.c{background:var(--card);display:flex;flex-direction:column;position:relative}
+.c.area{background:var(--area);font-weight:600}
+.c.meta{background:var(--gd);color:#fff;font-weight:700}
+.c.ok{background:var(--done)}
+.c.ok .t{color:var(--mut);text-decoration:line-through}
+.top{display:flex;justify-content:space-between;align-items:center;height:24px;padding:3px 6px 0;font-size:12px;font-weight:600;color:var(--mut)}
+.c.meta .top{color:#bfe6da}
+.top label{display:flex;align-items:center;justify-content:center;width:34px;height:30px;margin:4px -6px 0 0;cursor:pointer}
+.top input{width:17px;height:17px;margin:0;accent-color:var(--g);cursor:pointer}
+/* La copia invisible del texto da la altura; el cuadro de escritura va encima */
+.t{display:grid;flex:1;align-items:center;text-align:center;font-size:13.5px;line-height:1.3}
+.t::after{content:attr(data-v) " ";visibility:hidden}
+.t::after,.t textarea{grid-area:1/1;white-space:pre-wrap;overflow-wrap:anywhere;padding:3px 7px 9px;font:inherit;text-align:center;letter-spacing:normal}
+.t textarea{width:100%;height:100%;min-height:100%;border:0;margin:0;background:none;color:inherit;text-decoration:inherit;resize:none;overflow:hidden;display:block}
+.t textarea:focus{outline:3px solid #f0a92e;outline-offset:-3px}
+.t textarea::placeholder{color:#74847f;font-weight:400;opacity:1}
+.c.area textarea::placeholder{color:#3f6257}.c.meta textarea::placeholder{color:#bfe6da}
+.abrir,.nav{display:none}
+@media screen and (max-width:899px){
+ header,main{padding-left:10px;padding-right:10px}
+ h1{width:100%}
+ .bar{width:100%}.bar select{flex:1;max-width:none}
+ .tabla{display:block}
+ .bloque{display:none;grid-auto-rows:minmax(118px,auto)}
+ .bloque.on{display:grid}
+ .t{font-size:14.5px}.area .t{font-size:13px}.t::after,.t textarea{padding-left:2px;padding-right:2px}
+ .centro .area .abrir{display:block;min-height:36px;border:0;border-top:1px solid #a6d3c4;border-radius:0;background:none;padding:4px;font-size:13px;font-weight:600;color:#075845}
+ .nav{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:10px}
+ .nav button{padding:0;min-height:44px;font-weight:600}
+ .nav button[aria-current=true]{background:var(--gd);border-color:var(--gd);color:#fff}
+}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header,.prog{display:none}main{max-width:none;padding:0}
+ .tabla{gap:2mm;padding:0}.bloque{grid-auto-rows:minmax(19mm,auto);break-inside:avoid}
+ .t{font-size:8.5pt}.t::after,.t textarea{padding-left:2px;padding-right:2px}.area .t{font-size:8pt}.top{height:16px;font-size:7pt}.top input{width:10px;height:10px}
+ .t textarea::placeholder{color:transparent!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Mapa de objetivos</h1>
+ <div class="bar">
+  <select id="sel" aria-label="Objetivo abierto"></select>
+  <button class="pri" id="nuevo">Nuevo</button>
+  <details id="mas"><summary>Más</summary><div class="menu">
+   <button id="imp">Imprimir o guardar PDF</button>
+   <button id="exp">Descargar copia</button>
+   <button id="car">Cargar copia</button>
+   <button id="del">Eliminar este objetivo</button>
+  </div></details>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+ </div>
+</header>
+<main>
+ <p class="err" id="err" role="alert" hidden></p>
+ <div class="prog"><span id="pt"></span><div><i id="pb"></i></div></div>
+ <nav class="nav" id="nav" aria-label="Partes del mapa"></nav>
+ <div class="tabla" id="tabla"></div>
+</main>
+<script>
+// En iPhone evita que la pantalla se acerque sola al escribir (el zoom con los dedos sigue funcionando)
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
+const K='pls_objetivos_v1',$=i=>document.getElementById(i);
+const nuevo=()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),meta:'',areas:Array.from({length:8},()=>({t:'',pasos:Array.from({length:8},()=>({t:'',ok:false}))}))});
+const txt=v=>typeof v==='string'?v:'';
+// Rehace la estructura completa, así un archivo dañado no rompe la página
+const limpiar=m=>{const n=nuevo();n.meta=txt(m?.meta);n.areas.forEach((a,i)=>{const o=m?.areas?.[i];a.t=txt(o?.t);a.pasos.forEach((p,j)=>{p.t=txt(o?.pasos?.[j]?.t);p.ok=!!o?.pasos?.[j]?.ok})});return n};
+const error=m=>{$('err').textContent=m;$('err').hidden=!m};
+let D={mapas:[],act:0},vista=4;
+try{const g=JSON.parse(localStorage.getItem(K));if(Array.isArray(g?.mapas)&&g.mapas.length)D={mapas:g.mapas.map(limpiar),act:Math.min(Math.max(0,g.act|0),g.mapas.length-1)}}catch(e){}
+if(!D.mapas.length)D.mapas.push(nuevo());
+const M=()=>D.mapas[D.act];
+function guardar(){try{localStorage.setItem(K,JSON.stringify(D));error('')}catch(e){error('Este navegador no está guardando los cambios. Descarga una copia desde “Más” para no perderlos.')}}
+const pos=i=>i<4?i:i-1; // casilla 0-8 (4 = centro) -> número 0-7
+
+function celda(clase,num,ph,et,leer,poner){
+ const c=document.createElement('div');c.className='c '+clase;
+ const top=document.createElement('div');top.className='top';top.append(Object.assign(document.createElement('span'),{textContent:num}));
+ const t=document.createElement('div');t.className='t';
+ const a=document.createElement('textarea');a.rows=1;a.placeholder=ph;a.setAttribute('aria-label',et);
+ const pinta=()=>{const v=leer();if(a.value!==v)a.value=v;t.dataset.v=v||ph};
+ a.oninput=()=>{poner(a.value);guardar();refrescar()};
+ t.append(a);c.append(top,t);pintores.push(pinta);
+ return{c,top};
+}
+let pintores=[];
+function dibujar(){
+ pintores=[];const T=$('tabla');T.replaceChildren();
+ for(let b=0;b<9;b++){
+  const B=document.createElement('section');B.className='bloque'+(b===4?' centro':'')+(b===vista?' on':'');
+  B.setAttribute('aria-label',b===4?'Objetivo y áreas':'Pasos del área '+(pos(b)+1));
+  for(let i=0;i<9;i++){
+   if(b===4&&i===4){B.append(celda('meta','Objetivo','Escribe tu objetivo','Objetivo',()=>M().meta,v=>M().meta=v).c);continue}
+   if(b===4||i===4){
+    const n=pos(b===4?i:b),{c}=celda('area','Área '+(n+1),'¿Qué necesitas?','Área '+(n+1),()=>M().areas[n].t,v=>M().areas[n].t=v);
+    if(b===4){const x=document.createElement('button');x.className='abrir';x.onclick=()=>ver(i);
+     pintores.push(()=>{const p=M().areas[n].pasos.filter(p=>p.t.trim());x.textContent=p.length?`Pasos ${p.filter(p=>p.ok).length}/${p.length}`:'Ver pasos'});c.append(x)}
+    B.append(c);continue}
+   const n=pos(b),j=pos(i),p=()=>M().areas[n].pasos[j];
+   const{c,top}=celda('paso',j+1,'Paso '+(j+1),`Área ${n+1}, paso ${j+1}`,()=>p().t,v=>{p().t=v;if(!v.trim())p().ok=false});
+   const l=document.createElement('label'),k=document.createElement('input');k.type='checkbox';k.setAttribute('aria-label',`Área ${n+1}, paso ${j+1} cumplido`);
+   k.onchange=()=>{p().ok=k.checked;guardar();refrescar()};l.append(k);top.append(l);
+   pintores.push(()=>{k.checked=p().ok;l.style.visibility=p().t.trim()?'':'hidden';c.classList.toggle('ok',p().ok)});
+   B.append(c)}
+  T.append(B)}
+ const N=$('nav');N.replaceChildren();
+ [4,0,1,2,3,5,6,7,8].forEach(b=>{const x=document.createElement('button');x.textContent=b===4?'◎':pos(b)+1;x.setAttribute('aria-label',b===4?'Objetivo':'Área '+(pos(b)+1));x.dataset.b=b;x.setAttribute('aria-current',b===vista);x.onclick=()=>ver(b);N.append(x)});
+ refrescar();
+}
+function refrescar(){
+ pintores.forEach(f=>f());
+ const p=M().areas.flatMap(a=>a.pasos).filter(p=>p.t.trim()),h=p.filter(p=>p.ok).length;
+ $('pt').textContent=p.length?`${h} de ${p.length} pasos cumplidos`:'Empieza por el objetivo del centro';
+ $('pb').style.width=(p.length?h/p.length*100:0)+'%';
+ $('sel').replaceChildren(...D.mapas.map((m,i)=>new Option(m.meta.trim().slice(0,50)||'Objetivo sin nombre',i,false,i===D.act)));
+}
+function ver(b){vista=b;[...$('tabla').children].forEach((x,i)=>x.classList.toggle('on',i===b));[...$('nav').children].forEach(x=>x.setAttribute('aria-current',+x.dataset.b===b))}
+function abrir(i){D.act=i;vista=4;guardar();dibujar()}
+$('sel').onchange=e=>abrir(+e.target.value);
+$('nuevo').onclick=()=>{D.mapas.push(nuevo());abrir(D.mapas.length-1);document.querySelector('.meta textarea').focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('summary'))$('mas').open=false});
+$('imp').onclick=()=>setTimeout(()=>print(),50);
+$('exp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='mapa-de-objetivos.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$('car').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const g=JSON.parse(await f.text());if(!Array.isArray(g?.mapas)||!g.mapas.length)throw 0;const n=D.mapas.length;D.mapas.push(...g.mapas.map(limpiar));abrir(n)}
+ catch(x){error('Ese archivo no es una copia de esta página. Elige el archivo mapa-de-objetivos.json.')}};
+$('del').onclick=()=>{if(!confirm('¿Eliminar este objetivo con todos sus pasos? No se puede deshacer.'))return;D.mapas.splice(D.act,1);if(!D.mapas.length)D.mapas.push(nuevo());abrir(Math.max(0,D.act-1))};
+dibujar();
+</script>
+</body>
+</html>
