@@ -51,10 +51,17 @@ summary::-webkit-details-marker{display:none}
 .t textarea::placeholder{color:#74847f;font-weight:400;opacity:1}
 .c.area textarea::placeholder{color:#3f6257}.c.meta textarea::placeholder{color:#bfe6da}
 .abrir,.nav{display:none}
+dialog{border:0;border-radius:12px;padding:18px;width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 20px);color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgb(11 30 25/.6)}
+dialog h2{font-size:19px;margin:0 0 10px}dialog p{margin:10px 0;color:var(--mut);font-size:14.5px}
+dialog label{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+dialog input{width:18px;height:18px;margin:0;accent-color:var(--g)}
+#lienzo{display:block;margin:8px auto 0;max-width:100%;max-height:46vh;border:1px solid var(--line)}
+.fin{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 @media screen and (max-width:899px){
  header,main{padding-left:10px;padding-right:10px}
  h1{width:100%}
- .bar{width:100%}.bar select{flex:1;max-width:none}
+ .bar{width:100%}.bar select{flex:1 1 100%;max-width:none}.bar>button,.bar>details{flex:1}.bar summary{text-align:center}
  .tabla{display:block}
  .bloque{display:none;grid-auto-rows:minmax(118px,auto)}
  .bloque.on{display:grid}
@@ -80,6 +87,7 @@ summary::-webkit-details-marker{display:none}
  <div class="bar">
   <select id="sel" aria-label="Objetivo abierto"></select>
   <button class="pri" id="nuevo">Nuevo</button>
+  <button id="poster">Póster A3</button>
   <details id="mas"><summary>Más</summary><div class="menu">
    <button id="imp">Imprimir o guardar PDF</button>
    <button id="exp">Descargar copia</button>
@@ -95,6 +103,16 @@ summary::-webkit-details-marker{display:none}
  <nav class="nav" id="nav" aria-label="Partes del mapa"></nav>
  <div class="tabla" id="tabla"></div>
 </main>
+<dialog id="dlg" aria-labelledby="dt">
+ <h2 id="dt">Póster A3 en una sola hoja</h2>
+ <div id="cual">
+  <label><input type="radio" name="q" value="uno">Solo el objetivo abierto</label>
+  <label><input type="radio" name="q" value="todos" checked><span id="qt"></span></label>
+ </div>
+ <canvas id="lienzo" role="img" aria-label="Vista previa del póster"></canvas>
+ <p>Al imprimir el PDF, elige papel A3 y tamaño real (100 %).</p>
+ <div class="fin"><button id="cerrar">Cerrar</button><button class="pri" id="pdf">Descargar PDF</button></div>
+</dialog>
 <script>
 // En iPhone evita que la pantalla se acerque sola al escribir (el zoom con los dedos sigue funcionando)
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
@@ -164,6 +182,80 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
  try{const g=JSON.parse(await f.text());if(!Array.isArray(g?.mapas)||!g.mapas.length)throw 0;const n=D.mapas.length;D.mapas.push(...g.mapas.map(limpiar));abrir(n)}
  catch(x){error('Ese archivo no es una copia de esta página. Elige el archivo mapa-de-objetivos.json.')}};
 $('del').onclick=()=>{if(!confirm('¿Eliminar este objetivo con todos sus pasos? No se puede deshacer.'))return;D.mapas.splice(D.act,1);if(!D.mapas.length)D.mapas.push(nuevo());abrir(Math.max(0,D.act-1))};
+
+// ---- Póster A3: se dibuja en un lienzo y se guarda como PDF de una página ----
+const A3=[420,297],PX=9.4; // milímetros y puntos por mm (unos 240 ppp)
+const lleno=m=>m.meta.trim()||m.areas.some(a=>a.t.trim()||a.pasos.some(p=>p.t.trim()));
+function lineas(x,texto,ancho){
+ const out=[];
+ for(const par of texto.trim().split('\n')){let l='';
+  for(let w of par.split(/\s+/)){
+   if(x.measureText(l?l+' '+w:w).width<=ancho){l=l?l+' '+w:w;continue}
+   if(l)out.push(l);
+   while(x.measureText(w).width>ancho&&[...w].length>1){const q=[...w];let n=q.length;while(n>1&&x.measureText(q.slice(0,n).join('')).width>ancho)n--;out.push(q.slice(0,n).join(''));w=q.slice(n).join('')}
+   l=w}
+  out.push(l)}
+ return out;
+}
+const letra=(x,peso,t)=>x.font=`${peso} ${t}px "Segoe UI",Roboto,Arial,sans-serif`;
+function cabe(x,texto,peso,w,h,max){
+ for(let t=max;t>5;t*=.95){letra(x,peso,t);
+  if(texto.split(/\s+/).every(p=>x.measureText(p).width<=w)&&lineas(x,texto,w).length*t*1.22<=h)return t}
+ for(let t=max*.6;t>2;t*=.93){letra(x,peso,t);if(lineas(x,texto,w).length*t*1.22<=h)return t}
+ return 2;
+}
+function mapaEn(x,m,X,Y,W,H){
+ const g=Math.min(W,H)*.018,bw=(W-2*g)/3,bh=(H-2*g)/3,cw=bw/3,ch=bh/3,u=Math.min(cw/1.35,ch),pad=u*.07,cab=u*.22,raya=Math.max(1,u*.012);
+ const celdas=[];
+ for(let b=0;b<9;b++)for(let i=0;i<9;i++){
+  const c={x:X+(b%3)*(bw+g)+(i%3)*cw,y:Y+(b/3|0)*(bh+g)+(i/3|0)*ch};
+  if(b===4&&i===4)Object.assign(c,{k:'meta',t:m.meta,e:'Objetivo'});
+  else if(b===4||i===4){const n=pos(b===4?i:b);Object.assign(c,{k:'area',t:m.areas[n].t,e:'Área '+(n+1)})}
+  else{const q=m.areas[pos(b)].pasos[pos(i)];Object.assign(c,{k:'paso',t:q.t,ok:q.ok,e:''+(pos(i)+1)})}
+  celdas.push(c)}
+ const peso={meta:700,area:700,paso:400},max={meta:u*.24,area:u*.19,paso:u*.17},tw=cw-2*pad,th=ch-cab-pad,com={};
+ for(const c of celdas){c.t=c.t.trim();if(c.t){c.s=cabe(x,c.t,peso[c.k],tw,th,max[c.k]);com[c.k]=Math.min(com[c.k]??1e9,c.s)}}
+ for(const c of celdas){
+  x.fillStyle=c.k==='meta'?'#0b3d33':c.k==='area'?'#cdebe1':c.ok?'#e9f6f1':'#fff';x.fillRect(c.x,c.y,cw,ch);
+  x.strokeStyle='#9db5ad';x.lineWidth=raya;x.strokeRect(c.x,c.y,cw,ch);
+  x.textBaseline='middle';x.textAlign='left';letra(x,600,u*.095);x.fillStyle=c.k==='meta'?'#bfe6da':'#566762';x.fillText(c.e,c.x+pad,c.y+cab*.55);
+  if(c.k==='paso'&&c.t){const q=u*.12,qx=c.x+cw-pad-q,qy=c.y+cab*.55-q/2;x.strokeStyle='#0b846b';x.lineWidth=raya*1.4;x.strokeRect(qx,qy,q,q);
+   if(c.ok){x.lineWidth=raya*2.2;x.beginPath();x.moveTo(qx+q*.2,qy+q*.52);x.lineTo(qx+q*.43,qy+q*.76);x.lineTo(qx+q*.82,qy+q*.24);x.stroke()}}
+  if(!c.t)continue;
+  // Mismo tamaño en todo el mapa, salvo que un texto muy largo obligue a achicar solo el suyo
+  const s=Math.min(c.s,Math.max(com[c.k],max[c.k]*.7));letra(x,peso[c.k],s);
+  const L=lineas(x,c.t,tw);x.textAlign='center';x.fillStyle=c.k==='meta'?'#fff':'#14231f';
+  L.forEach((l,n)=>x.fillText(l,c.x+cw/2,c.y+cab+th/2+(n-(L.length-1)/2)*s*1.22));
+ }
+ for(let b=0;b<9;b++){x.strokeStyle=b===4?'#0b3d33':'#5d7f74';x.lineWidth=raya*(b===4?4:2);x.strokeRect(X+(b%3)*(bw+g),Y+(b/3|0)*(bh+g),bw,bh)}
+}
+let hoja=A3;
+function poster(){
+ const con=D.mapas.filter(lleno),todos=con.length>1&&document.querySelector('[name=q]:checked').value==='todos',ms=todos?con:[M()];
+ let mejor={e:0};const mar=10,sep=9;
+ for(const[w,h]of[A3,[A3[1],A3[0]]])for(let c=1;c<=ms.length;c++){const f=Math.ceil(ms.length/c),a=(w-2*mar-(c-1)*sep)/c,b=(h-2*mar-(f-1)*sep)/f,e=Math.min(a/1.4,b);if(e>mejor.e+.01)mejor={e,w,h,c,a,b}}
+ const z=mejor,C=$('lienzo'),x=C.getContext('2d');hoja=[z.w,z.h];C.width=Math.round(z.w*PX);C.height=Math.round(z.h*PX);
+ x.fillStyle='#fff';x.fillRect(0,0,C.width,C.height);x.lineJoin='miter';
+ ms.forEach((m,i)=>mapaEn(x,m,(mar+(i%z.c)*(z.a+sep))*PX,(mar+(i/z.c|0)*(z.b+sep))*PX,z.a*PX,z.b*PX));
+}
+function hacerPDF(jpg,w,h){
+ const[pw,ph]=hoja.map(v=>(v*72/25.4).toFixed(2)),en=new TextEncoder(),partes=[],ini=[];let n=0;
+ const pon=v=>{const b=typeof v==='string'?en.encode(v):v;partes.push(b);n+=b.length},obj=(i,...v)=>{ini[i]=n;pon(i+' 0 obj\n');v.forEach(pon);pon('\nendobj\n')};
+ const dib=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;
+ pon('%PDF-1.4\n');
+ obj(1,'<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>');
+ obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+ obj(4,`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`,jpg,'\nendstream');
+ obj(5,`<</Length ${dib.length}>>\nstream\n${dib}\nendstream`);
+ const xr=n;pon('xref\n0 6\n0000000000 65535 f \n'+ini.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+ return new Blob(partes,{type:'application/pdf'});
+}
+$('poster').onclick=()=>{const n=D.mapas.filter(lleno).length;$('cual').hidden=n<2;$('qt').textContent=`Todos los objetivos juntos (${n})`;$('dlg').showModal();poster()};
+$('cual').onchange=poster;
+$('cerrar').onclick=()=>$('dlg').close();
+$('pdf').onclick=()=>{const C=$('lienzo');C.toBlob(async b=>{if(!b){$('dlg').close();error('No se pudo crear el PDF en este dispositivo. Prueba desde una computadora.');return}
+ const u=URL.createObjectURL(hacerPDF(new Uint8Array(await b.arrayBuffer()),C.width,C.height)),a=document.createElement('a');a.href=u;a.download='poster-objetivos-A3.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)},'image/jpeg',.93)};
 dibujar();
 </script>
 </body>
