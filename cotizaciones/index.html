@@ -382,6 +382,12 @@ label>input,label>select,label>textarea{margin-top:4px}
       <div class="sum" id="sum" aria-live="polite" style="margin-top:14px"></div>
     </fieldset>
 
+    <fieldset><legend>Pago a tercero (comisión)</legend><div class="g">
+      <label>Tercero contratado<input id="terNom" placeholder="Ej.: diseñador, programador, vendedor" maxlength="60" autocomplete="off"></label>
+      <label>Forma de pago<select id="terTipo"><option value="pct">Porcentaje del total a cobrar</option><option value="monto">Monto fijo</option></select></label>
+      <label><span id="terValL">Comisión %</span><input id="terVal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+    </div><p class="small">Opcional y solo para ti: no aparece en la cotización del cliente.</p><div id="terRes" class="cupcalc" hidden></div></fieldset>
+
     <fieldset><legend>Cupón de descuento</legend><div class="g">
       <label>Código del cupón<input id="cupCod" placeholder="Ej.: NAV27-XXXX-XX" style="text-transform:uppercase" autocomplete="off"></label>
       <label>Estado del cupón<select id="cupEst"><option value="reservado">Se usará en esta cotización</option><option value="usado">Usado</option></select></label>
@@ -451,6 +457,10 @@ const pDate=p=>p.fPago||p.fFac||p.fCot||'';
 const addDays=(s,n)=>{if(!s)return '';const[y,m,d]=s.split('-');const t=new Date(+y,m-1,+d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const calc=p=>{if(p.modo==='ret'){const neto=num(p.neto),it=num(p.it),rc=num(p.rc),k=1-(it+rc)/100;const bruto=k>0?neto/k:0;return{modo:'ret',neto,bruto,itv:bruto*it/100,rcv:bruto*rc/100,ret:bruto-neto,tot:bruto,rec:neto}}
   const sub=(p.items||[]).reduce((a,i)=>a+num(i.q)*num(i.p),0);const dsc=sub*num(p.desc)/100;const base=sub-dsc;const iva=base*num(p.iva)/100;const ri=base*num(p.retIva)/100;const rr=base*num(p.retIsr)/100;const tot=base+iva-ri-rr;return{sub,dsc,base,iva,ri,rr,tot,rec:tot}};
+const terc=(p,c=calc(p))=>{const v=num(p.terVal);if(!(v>0))return null;const pct=p.terTipo!=='monto',amt=pct?c.tot*v/100:v;return{nom:p.terNom||'Tercero',pct,v,amt,gan:c.rec-amt,rec:c.rec,tot:c.tot}};
+function drawTer(){const box=$('terRes');if(!box)return;readForm();$('terValL').textContent=$('terTipo').value==='monto'?'Monto a pagar':'Comisión %';const t=terc(cur);if(!t){box.hidden=true;return}
+  const m=cur.moneda,M=v=>esc(money(v,m)),row=(a,b,c='')=>`<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
+  box.innerHTML=`<p class="cap">Ganancia después del tercero</p><table>`+row('Total a cobrar',M(t.tot))+(cur.modo==='ret'?row('Lo que recibimos (después de retenciones)',M(t.rec)):'')+row(`${esc(t.nom)}${t.pct?` (${esc(t.v)}% del total a cobrar)`:''}`,'−'+M(t.amt),'dto')+row(t.gan<0?'Pérdida':'Nos queda de ganancia',M(t.gan),'fin')+`</table>`+(t.gan<0?'<p class="small" style="color:var(--red);margin:6px 0 0">El pago al tercero es mayor que lo que recibimos.</p>':'');box.hidden=false}
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
 
 let P=[],db=null,assets=null,dl=null,local=false,cur=null,filt='',upKind='';
@@ -560,7 +570,7 @@ function render(){
   L.sort(o==='pag'?(a,b)=>(fp(a)||'9999').localeCompare(fp(b)||'9999'):o==='tot'?(a,b)=>toBs(b,calc(b).tot)-toBs(a,calc(a).tot):o==='fac'?(a,b)=>(b.fFac||'').localeCompare(a.fFac||''):(a,b)=>(b.upd||0)-(a.upd||0));
   $('rows').innerHTML=L.map(p=>{const e=EN[p.estado]||EST[0];const c=calc(p);const venc=p.estado==='facturado'&&p.fFac&&addDays(p.fFac,num(p.credito))<today();
     const docs=[p.aCot&&'Cot.',p.aFac&&'Fact.',p.aXml&&'XML',p.aOc&&'OC'].filter(Boolean).join(' · ');
-    return `<tr tabindex="0" data-id="${esc(p.id)}"><td><b>${esc(p.nombre)}</b><div class="small">${esc([p.folio,p.oc&&('OC '+p.oc)].filter(Boolean).join(' · '))}</div></td><td>${esc(p.cliente)}</td><td><span class="pill"><span class="dot" style="background:${e[2]}"></span>${esc(e[1])}</span>${venc?'<div class="small" style="color:var(--red)">Pago vencido</div>':''}</td><td>${esc(fdate(p.fCot))}</td><td>${esc(fdate(p.fFac))}${p.folioFac?`<div class="small">${esc(p.folioFac)}</div>`:''}</td><td>${pagoCell(p)}</td><td class="n"><b>${esc(money(c.tot,p.moneda))}</b>${c.modo==='ret'?`<div class="small">Recibimos ${esc(money(c.neto,p.moneda))}</div>`:''}</td><td class="small">${esc(docs)}</td></tr>`}).join('');
+    return `<tr tabindex="0" data-id="${esc(p.id)}"><td><b>${esc(p.nombre)}</b><div class="small">${esc([p.folio,p.oc&&('OC '+p.oc)].filter(Boolean).join(' · '))}</div></td><td>${esc(p.cliente)}</td><td><span class="pill"><span class="dot" style="background:${e[2]}"></span>${esc(e[1])}</span>${venc?'<div class="small" style="color:var(--red)">Pago vencido</div>':''}</td><td>${esc(fdate(p.fCot))}</td><td>${esc(fdate(p.fFac))}${p.folioFac?`<div class="small">${esc(p.folioFac)}</div>`:''}</td><td>${pagoCell(p)}</td><td class="n"><b>${esc(money(c.tot,p.moneda))}</b>${c.modo==='ret'?`<div class="small">Recibimos ${esc(money(c.neto,p.moneda))}</div>`:''}${(t=>t?`<div class="small">${esc(t.nom)} −${esc(money(t.amt,p.moneda))} · <b style="color:${t.gan<0?'var(--red)':'var(--g)'}">Ganancia ${esc(money(t.gan,p.moneda))}</b></div>`:'')(terc(p,c))}</td><td class="small">${esc(docs)}</td></tr>`}).join('');
   renderPlan();renderCup();
   $('empty').hidden=!!L.length;$('empty').textContent=P.length?'Ningún proyecto coincide con la búsqueda.':'Aún no hay proyectos. Pulsa “Nuevo proyecto” para registrar la primera cotización.';
 }
@@ -600,13 +610,13 @@ $('pCsv').onclick=async()=>{const d=dl||(STANDALONE?localDl:null);if(!d){toast('
   try{await d.save({filename:`retenciones-${$('pMes').value||'todas'}.csv`,data:new Blob(['\ufeff'+planTable(',')],{type:'text/csv'})});toast('CSV descargado')}catch{toast('Descarga cancelada')}};
 
 /* ---------- editor ---------- */
-const F=['nombre','cliente','contacto','folio','oc','estado','moneda','tc','neto','it','rc','comp','desc','iva','retIva','retIsr','fCot','fFac','fPago','folioFac','credito','notas'];
+const F=['terNom','terTipo','terVal','nombre','cliente','contacto','folio','oc','estado','moneda','tc','neto','it','rc','comp','desc','iva','retIva','retIsr','fCot','fFac','fPago','folioFac','credito','notas'];
 function nextFolio(){const y=new Date().getFullYear();const n=P.reduce((m,p)=>{const r=(p.folio||'').match(new RegExp('^PLS-'+y+'-(\\d+)'));return r?Math.max(m,+r[1]):m},0)+1;return `PLS-${y}-${String(n).padStart(3,'0')}`}
 function openP(p){
   cur=p?JSON.parse(JSON.stringify(p)):{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),estado:'cotizando',modo:'ret',neto:'',it:3,rc:13,comp:'',moneda:'BOB',tc:6.96,desc:0,iva:13,retIva:0,retIsr:0,credito:90,fCot:today(),folio:nextFolio(),items:[{d:'',q:1,p:0}],hist:[]};
   if(!cur.modo)cur.modo='iva';if(cur.it==null)cur.it=3;if(cur.tc==null)cur.tc=6.96;if(!['BOB','USD'].includes(cur.moneda))cur.moneda='BOB';if(cur.rc==null)cur.rc=13;
   cur._estado0=p?p.estado:null;
-  for(const k of F)$(k).value=cur[k]??'';
+  for(const k of F)$(k).value=cur[k]??'';if(!$('terTipo').value)$('terTipo').value='pct';
   $('cupCod').value=cur.cupon?.codigo||'';$('cupEst').value=cur.cupon?.estado||'reservado';cupCheck();
   $('dTit').textContent=p?p.nombre:'Nuevo proyecto';
   $('borrar').hidden=!p;$('conf').style.display='none';
@@ -631,7 +641,7 @@ function drawItems(){
   drawSum();
 }
 function drawSum(){
-  readForm();const c=calc(cur),m=cur.moneda;queueMicrotask(()=>{if($('cupCalc'))cupPreview()});
+  readForm();const c=calc(cur),m=cur.moneda;queueMicrotask(drawTer);queueMicrotask(()=>{if($('cupCalc'))cupPreview()});
   if(c.modo==='ret'){$('sum').innerHTML=`<div><span>Monto bruto</span><span>${esc(money(c.bruto,m))}</span></div><div class="ret"><span>I.T. ${esc(num(cur.it))}%</span><span>−${esc(money(c.itv,m))}</span></div><div class="ret"><span>RC-IVA ${esc(num(cur.rc))}%</span><span>−${esc(money(c.rcv,m))}</span></div><div class="ret"><span>Total retenido</span><span>−${esc(money(c.ret,m))}</span></div><div class="tot"><span>Monto pagado</span><span>${esc(money(c.neto,m))}</span></div>`;$('venc').value=cur.fFac?fdate(addDays(cur.fFac,num(cur.credito))):'';return}
   $('sum').innerHTML=`<div><span>Subtotal</span><span>${esc(money(c.sub,m))}</span></div>`+(c.dsc?`<div><span>Descuento ${esc(num(cur.desc))}%</span><span>−${esc(money(c.dsc,m))}</span></div><div><span>Base gravable</span><span>${esc(money(c.base,m))}</span></div>`:'')+`<div><span>IVA ${esc(num(cur.iva))}%</span><span>${esc(money(c.iva,m))}</span></div>`+(c.ri?`<div><span>Ret. IVA ${esc(num(cur.retIva))}%</span><span>−${esc(money(c.ri,m))}</span></div>`:'')+(c.rr?`<div><span>Ret. ISR ${esc(num(cur.retIsr))}%</span><span>−${esc(money(c.rr,m))}</span></div>`:'')+`<div class="tot"><span>Total</span><span>${esc(money(c.tot,m))}</span></div>`;
   $('venc').value=cur.fFac?fdate(addDays(cur.fFac,num(cur.credito))):'';
@@ -639,6 +649,7 @@ function drawSum(){
 $('items').oninput=e=>{const r=e.target.closest('tr');if(!r)return;const i=cur.items[r.dataset.n];i[e.target.dataset.k]=e.target.dataset.k==='d'?e.target.value:e.target.value;r.querySelector('[data-imp]').textContent=money(num(i.q)*num(i.p),$('moneda').value);drawSum()};
 $('items').onclick=e=>{if(!e.target.closest('.del'))return;cur.items.splice(+e.target.closest('tr').dataset.n,1);if(!cur.items.length)cur.items.push({d:'',q:1,p:0});drawItems()};
 $('addItem').onclick=()=>{cur.items.push({d:'',q:1,p:0});drawItems();$('items').querySelector('tr:last-child input').focus()};
+for(const k of ['terNom','terTipo','terVal'])$(k).addEventListener('input',drawTer);
 for(const k of ['desc','iva','retIva','retIsr','moneda','fFac','credito','tc'])$(k).addEventListener('input',()=>{if(k==='moneda'){$('tcL').hidden=$('moneda').value!=='USD';drawItems()}else drawSum()});
 $('estado').onchange=()=>{const e=$('estado').value;if(e==='facturado'&&!$('fFac').value){$('fFac').value=today();drawSum()}if(e==='pagado'&&!$('fPago').value)$('fPago').value=today()};
 
@@ -646,7 +657,7 @@ $('f').onsubmit=async e=>{
   e.preventDefault();readForm();if(!cur.nombre.trim()){$('nombre').focus();return}
   if(cur.estado!==cur._estado0){cur.hist=[...(cur.hist||[]),{f:today(),e:cur.estado,u:me?.email||''}]}
   const cr=await cupRead();if(cr===false)return;cur.cupon=cr;if(cr&&cur.estado==='pagado'&&cr.estado==='reservado'){cr.estado='usado';cr.fecha=cur.fPago||today();toast('Cupón marcado como usado')}
-  const p={...cur};delete p._estado0;if(!p.cupon)delete p.cupon;p.items=p.items.filter(i=>i.d||num(i.p));for(const k of ['desc','iva','retIva','retIsr','credito','neto','it','rc','tc'])p[k]=num(p[k]);
+  const p={...cur};delete p._estado0;if(!p.cupon)delete p.cupon;p.items=p.items.filter(i=>i.d||num(i.p));for(const k of ['desc','iva','retIva','retIsr','credito','neto','it','rc','tc','terVal'])p[k]=num(p[k]);if(!p.terVal){delete p.terNom;delete p.terTipo;delete p.terVal}
   p.upd=Date.now();
   try{await persist(p);toast('Proyecto guardado');closeP()}catch(err){toast('No se pudo guardar: '+(err?.message||err))}
 };
