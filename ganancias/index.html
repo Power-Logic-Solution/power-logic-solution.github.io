@@ -34,6 +34,7 @@ input[type=range]{width:100%;margin:10px 0 0;padding:0;border:0;accent-color:var
   <button class="pri" id="save">Guardar producto</button>
 </div>
 <h2>Productos guardados</h2><div id="list"></div><div class="tot" id="tot"></div>
+<button class="sec" id="excel" style="width:100%" hidden>Exportar a Excel</button>
 </main><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id),KEY='pls-ganancias-v1';
@@ -53,7 +54,7 @@ function draw(){const c=calc(form());if(!(c.pr>0)){$('res').innerHTML='<p class=
   <div class="big${neg?' neg':''}"><div class="l">${neg?'Pierdes por unidad':'Ganas por unidad'}</div><div class="v">${bs(Math.abs(c.gan))}</div>
   <div class="s">${c.costo>0?`${pc(c.sobre)} sobre lo que pagaste · `:''}${pc(c.margen)} del precio de venta</div>
   ${c.ca>1?`<div class="s" style="margin-top:6px;font-weight:700;color:var(--t)">${c.ca} unidades: ${neg?'pierdes':'ganas'} ${bs(Math.abs(c.ganT))}</div>`:''}</div>`}
-function list(){if(!L.length){$('list').innerHTML='<div class="empty">Aún no guardaste productos.</div>';$('tot').innerHTML='';return}
+function list(){$('excel').hidden=!L.length;if(!L.length){$('list').innerHTML='<div class="empty">Aún no guardaste productos.</div>';$('tot').innerHTML='';return}
   let T=0;$('list').innerHTML=L.map((o,i)=>{const c=calc(o);T+=c.ganT;return `<div class="item" data-i="${i}"><div class="n"><b>${esc(o.nom||'Producto')}</b><small>${c.ca>1?c.ca+' × ':''}real ${bs(c.pr)} · compra −${pc(c.dc)} · venta −${pc(c.dv)}</small></div><div class="gv${c.ganT<0?' neg':''}">${bs(c.ganT)}<small>${pc(c.margen)}</small></div><button class="x" data-del="${i}" aria-label="Borrar">×</button></div>`}).join('');
   $('tot').innerHTML=`<span>Ganancia total (${L.length})</span><span style="color:${T<0?'var(--r)':'var(--g)'}">${bs(T)}</span>`}
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
@@ -69,4 +70,4 @@ $('save').onclick=()=>{const o=form();if(!(num(o.pr)>0)){toast('Escribe el preci
 $('list').onclick=e=>{const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;if(confirm(`¿Borrar "${L[i].nom||'Producto'}"?`)){L.splice(i,1);store();list()}return}
   const it=e.target.closest('.item');if(!it)return;edit=+it.dataset.i;const o=L[edit];for(const k of ['nom','pr','dc','dv','ca'])$(k).value=o[k]??'';syncR();$('save').textContent='Guardar cambios';draw();scrollTo({top:0,behavior:'smooth'})};
 draw();list();
-</script></body></html>
+</script><script src="exportar.js"></script></body></html>
