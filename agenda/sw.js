@@ -1,5 +1,5 @@
 // Con internet trae siempre lo último; sin internet abre la copia guardada.
-const C = 'agenda-1.6.0-084b0400', F = ['./', 'manifest.json', 'icono.png'];
+const C = 'agenda-1.7.0-2ff78afb', F = ['./', 'manifest.json', 'icono.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('agenda-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
